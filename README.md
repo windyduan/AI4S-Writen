@@ -24,7 +24,27 @@
 | `AI4S-案例拆解.html` | 拿上面这篇综述当例子，讲方法怎么落地 |
 | `AI4S-公开研究路线.html` | 字节 Seed、腾讯混元、DeepSeek 的公开路线 |
 | `AI-for-Science-研究思维导图.xmind` | 87 节点脑图 |
-| `downloads/` | 9 个压缩包：WorkBuddy 专家包、通用 Skill、六个平台适配包、开源完整版 |
+| `downloads/` | 15 个压缩包：WorkBuddy 专家包、通用 Skill、通用部署包、七个平台适配包、开源完整版 |
+
+### downloads/ 清单
+
+| 包 | 用途 |
+| --- | --- |
+| `AI4S-Site.zip` | 站点包，可部署到任意静态托管 |
+| `AI4S-Deploy-Kit.zip` | 通用部署包，含 Vercel / Netlify / Cloudflare / Nginx 配置 |
+| `AI4S-Web-Package.zip` | WorkBuddy 专家包 |
+| `AI4S-Universal-Skill.zip` | 跨平台通用 Skill |
+| `ai4s-minimax-market.zip` | MiniMax 官方市场（网页表单提交） |
+| `ai4s-minimax-community.zip` | MiniMax 社区仓库 PR |
+| `ai4s-stepcode.zip` | Step Code 插件格式 |
+| `ai4s-stepcode-skill.zip` | Step Code 技能格式 |
+| `ai4s-stepcode-skill-single.zip` | Step Code 单文件技能 |
+| `ai4s-doubao-coze.zip` | 豆包 / 扣子 |
+| `ai4s-trae-cn.zip` | Trae CN |
+| `ai4s-qoder-cn.zip` | Qoder CN |
+| `ai4s-zcode.zip` | ZCode |
+| `ai4s-deepseek-harness.zip` | DeepSeek Harness |
+| `ai4s-open-source-free.zip` | 开源完整版（全部内容） |
 | `skill/ai4s-research-coach/` | 通用 Skill 源码，跨平台可用 |
 
 ## 本地打开
