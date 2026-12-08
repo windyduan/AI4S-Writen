@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="写给 AI/计算机背景、转向 AI4S 与科学计算研究者的双语学习工作台，整合逻辑表达、研究范式、HyFF/Hyra 思路、思维导图与论文叙事。">
+  <title>AI for Science 研究工作台</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI for Science 研究工作台">
+<meta property="og:description" content="写给 AI/计算机背景、转向 AI4S 与科学计算研究者的双语学习工作台，整合逻辑表达、研究范式、HyFF/Hyra 思路、思维导图与论文叙事。">
+
+  <style>
+    :root {
+      --ink: #353846;
+      --paper: #fbfcff;
+      --surface: #ffffff;
+      --soft: #eef2f8;
+      --muted: #697084;
+      --line: #4a5060;
+      --shadow: #7c8498;
+      --red: #ff9da5;
+      --orange: #ffbd71;
+      --yellow: #ffe876;
+      --green: #74e8ca;
+      --cyan: #71ddff;
+      --blue: #a0afff;
+      --purple: #d5a9ff;
+      --pink: #ff9dd2;
+      --radius: 18px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --sidebar: 280px;
+      --header: 70px;
+    }
+    html[data-theme="dark"] {
+      --ink: #f1f3f8;
+      --paper: #12151d;
+      --surface: #1b202b;
+      --soft: #252b38;
+      --muted: #aab2c4;
+      --line: #8992a6;
+      --shadow: #080a10;
+      background: #12151d;
+    }
+    html[data-theme="dark"] body { background: #12151d !important; }
+    html[data-theme="dark"] body::before { opacity: .28; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 16px;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 240ms var(--ease), color 240ms var(--ease);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: linear-gradient(color-mix(in srgb, var(--line) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 7%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+    ::selection { background: var(--yellow); color: #20222a; }
+    [hidden] { display: none !important; }
+
+    .spectrum { position: fixed; inset: 0 0 auto; height: 7px; z-index: 100; display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--line); }
+    .spectrum span:nth-child(1) { background: var(--red); }
+    .spectrum span:nth-child(2) { background: var(--orange); }
+    .spectrum span:nth-child(3) { background: var(--yellow); }
+    .spectrum span:nth-child(4) { background: var(--green); }
+    .spectrum span:nth-child(5) { background: var(--cyan); }
+    .spectrum span:nth-child(6) { background: var(--blue); }
+    .spectrum span:nth-child(7) { background: var(--purple); }
+    .reading-progress { position: fixed; top: 7px; left: 0; width: 0; height: 4px; background: var(--line); z-index: 101; }
+
+    .site-header { position: sticky; top: 7px; z-index: 50; height: var(--header); display: flex; align-items: center; gap: 16px; padding: 0 22px; background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 2px solid var(--line); backdrop-filter: blur(12px); }
+    .brand { display: flex; align-items: center; gap: 11px; flex: 0 0 auto; text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 43px; height: 43px; background: var(--cyan); border: 2px solid var(--line); border-radius: 13px; box-shadow: 4px 4px 0 var(--shadow); font-family: "Arial Black", sans-serif; font-size: 12px; }
+    .brand-text strong { display: block; font-size: 14px; line-height: 1.2; }
+    .brand-text small { display: block; color: var(--muted); font-size: 11px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+    .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow); color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform 220ms var(--ease), box-shadow 220ms var(--ease); }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--shadow); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
+    .btn[aria-pressed="true"] { background: var(--yellow); color: #20222a; }
+    .btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .menu-button { display: none; }
+
+    .sidebar { position: fixed; top: calc(var(--header) + 7px); bottom: 0; left: 0; z-index: 40; width: var(--sidebar); overflow-y: auto; padding: 22px 18px 34px; background: var(--surface); border-right: 2px solid var(--line); }
+    .nav-heading { margin: 0 0 12px; color: var(--muted); font-size: 12px; font-weight: 900; }
+    .chapter-nav { display: grid; gap: 7px; }
+    .nav-link { --nav-color: var(--yellow); display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 9px; min-height: 43px; padding: 5px 9px 5px 5px; border: 2px solid transparent; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 800; line-height: 1.35; transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background 220ms var(--ease); }
+    .nav-link .nav-num { display: grid; place-items: center; width: 34px; height: 31px; background: var(--soft); border: 2px solid var(--line); border-radius: 9px; font-family: "Arial Black", sans-serif; font-size: 11px; }
+    .nav-link:hover { border-color: var(--line); background: color-mix(in srgb, var(--nav-color) 25%, var(--surface)); }
+    .nav-link.active { background: var(--nav-color); border-color: var(--line); box-shadow: 5px 5px 0 var(--shadow); transform: translate(-2px, -2px); color: #20222a; }
+    .nav-link.active .nav-num { background: var(--surface); color: var(--ink); }
+    .nav-divider { height: 2px; margin: 15px 0; background: var(--line); border-radius: 2px; }
+    .side-note { margin-top: 20px; padding: 14px; background: var(--green); color: #20222a; border: 2px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow); font-size: 12px; }
+    .side-note strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+    .page { width: calc(100% - var(--sidebar)); margin-left: var(--sidebar); }
+    .hero { max-width: 1120px; margin: 0 auto; padding: 58px 42px 30px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) 370px; gap: 38px; align-items: center; }
+    .hero h1 { margin: 0; font-family: "Arial Black", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: clamp(39px, 5vw, 66px); line-height: 1.08; letter-spacing: -.045em; }
+    .hero h1 span { display: block; margin-bottom: 12px; font-family: "Avenir Next", "PingFang SC", sans-serif; font-size: 15px; font-weight: 900; letter-spacing: 0; }
+    .hero-copy { max-width: 620px; margin: 22px 0 0; color: var(--muted); font-size: 18px; }
+    .reader-box { margin-top: 24px; padding: 16px 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--yellow); font-size: 14px; }
+    .reader-box strong { display: block; margin-bottom: 4px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .logic-board { padding: 16px; background: var(--surface); border: 3px solid var(--line); border-radius: 24px; box-shadow: 9px 9px 0 var(--shadow); }
+    .logic-board h2 { margin: 0 0 12px; font-size: 17px; }
+    .logic-row { display: grid; gap: 8px; }
+    .logic-node { padding: 11px 12px; border: 2px solid var(--line); border-radius: 13px; font-size: 13px; font-weight: 800; }
+    .logic-node:nth-child(1) { background: var(--red); color: #20222a; }
+    .logic-node:nth-child(2) { background: var(--yellow); color: #20222a; }
+    .logic-node:nth-child(3) { background: var(--cyan); color: #20222a; }
+    .logic-node:nth-child(4) { background: var(--green); color: #20222a; }
+    .logic-node:nth-child(5) { background: var(--purple); color: #20222a; }
+    .logic-caption { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+
+    .content { max-width: 1060px; margin: 0 auto; padding: 14px 42px 80px; }
+    .section { --accent: var(--yellow); scroll-margin-top: 96px; margin: 46px 0; }
+    .section-header { display: grid; grid-template-columns: 82px 1fr; align-items: stretch; margin-bottom: 22px; background: var(--surface); border: 3px solid var(--line); border-radius: 20px; box-shadow: 7px 7px 0 var(--accent); overflow: hidden; }
+    .section-number { display: grid; place-items: center; min-height: 92px; background: var(--accent); color: #20222a; border-right: 3px solid var(--line); font-family: "Arial Black", sans-serif; font-size: 32px; }
+    .section-heading { padding: 14px 20px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 11px; font-weight: 900; }
+    .section-heading h2 { margin: 2px 0 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.3; }
+    .lead { font-size: 17px; }
+    h3 { margin: 30px 0 10px; font-size: 19px; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 1.4em; }
+    li { margin: 7px 0; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 18px 0; }
+    .card { padding: 15px; background: var(--surface); border: 2px solid var(--line); border-radius: 15px; box-shadow: 4px 4px 0 var(--accent); }
+    .card strong { display: block; margin-bottom: 5px; }
+    .card p { margin: 0; font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 18px 0; }
+    .steps { display: grid; gap: 10px; margin: 18px 0; }
+    .step { display: grid; grid-template-columns: 38px 1fr; gap: 12px; padding: 12px 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+    .step b { display: grid; place-items: center; width: 34px; height: 34px; background: var(--accent); color: #20222a; border: 2px solid var(--line); border-radius: 10px; font-family: "Arial Black", sans-serif; }
+    .step p { margin: 2px 0 0; font-size: 14px; }
+    .note, .warning, .template-card { margin: 18px 0; padding: 16px 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; }
+    .note { border-left: 8px solid var(--cyan); box-shadow: 5px 5px 0 var(--cyan); }
+    .warning { border-left: 8px solid var(--red); box-shadow: 5px 5px 0 var(--red); }
+    .template-card { background: var(--soft); }
+    .table-wrap { max-width: 100%; margin: 20px 0 26px; overflow-x: auto; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
+    th, td { min-width: 88px; padding: 10px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td { border-bottom: 0; }
+    th { background: var(--accent); color: #20222a; font-weight: 900; }
+    tbody tr:nth-child(even) { background: var(--soft); }
+    .jump-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .jump-link { display: inline-flex; align-items: center; padding: 7px 12px; background: var(--soft); border: 2px solid var(--line); border-radius: 999px; box-shadow: 3px 3px 0 var(--accent); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .jump-link:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--accent); }
+    code:not(pre code) { padding: 1px 5px; background: var(--yellow); color: #20222a; border: 1px solid var(--line); border-radius: 5px; font-family: "SFMono-Regular", Consolas, monospace; font-size: .9em; }
+    .code-block { position: relative; margin: 16px 0 22px; }
+    .code-label { position: absolute; top: 0; left: 0; z-index: 1; padding: 2px 9px; background: var(--accent); color: #20222a; border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); border-radius: 0 0 8px 0; font-size: 10px; font-weight: 900; }
+    pre { margin: 0; padding: 38px 18px 18px; overflow-x: auto; background: var(--soft); border: 2px solid var(--line); border-radius: 14px; box-shadow: 5px 5px 0 var(--shadow); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; line-height: 1.65; white-space: pre; }
+    .copy-code { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 4px 9px; background: var(--surface); border: 2px solid var(--line); border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .copy-code:hover { background: var(--yellow); color: #20222a; }
+    .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+    .ba { padding: 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+    .ba.bad { border-left: 7px solid var(--red); }
+    .ba.good { border-left: 7px solid var(--green); }
+    .ba strong { display: block; margin-bottom: 5px; }
+    .ba p { margin: 0; font-size: 13px; }
+
+    .idea-tool { margin: 20px 0; padding: 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--cyan); }
+    .idea-tool label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 800; }
+    .idea-tool textarea, .idea-tool input { width: 100%; padding: 10px 12px; background: var(--soft); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; }
+    .idea-tool textarea { min-height: 80px; resize: vertical; }
+    .idea-tool .btn { margin-top: 14px; }
+    .idea-output { margin-top: 14px; white-space: pre-wrap; }
+    .quiz-item { margin: 16px 0; padding: 15px; background: var(--surface); border: 2px solid var(--line); border-radius: 15px; box-shadow: 4px 4px 0 var(--purple); }
+    .quiz-item fieldset { margin: 0; padding: 0; border: 0; }
+    .quiz-item legend { margin-bottom: 9px; font-weight: 900; }
+    .quiz-item label { display: block; margin: 6px 0; padding: 6px 9px; border-radius: 9px; cursor: pointer; }
+    .quiz-item label:hover { background: var(--soft); }
+    .quiz-feedback { margin: 9px 0 0; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 800; }
+    .quiz-feedback.correct { background: var(--green); color: #20222a; }
+    .quiz-feedback.wrong { background: var(--red); color: #20222a; }
+
+    .mindmap-panel { margin: 20px 0; padding: 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; box-shadow: 7px 7px 0 var(--yellow); }
+    .mindmap-panel svg { display: block; width: 100%; height: auto; }
+    .mm-link { cursor: pointer; }
+    .mm-node rect { stroke: var(--line); stroke-width: 2; rx: 12; }
+    .mm-node text { fill: #20222a; font-family: "Avenir Next", "PingFang SC", sans-serif; font-size: 13px; font-weight: 800; }
+    .mm-line { stroke: var(--line); stroke-width: 2; fill: none; }
+    .mm-center rect { fill: var(--yellow); }
+    .mm-center text { font-size: 16px; }
+    .mm-link:hover rect { filter: brightness(1.04); }
+    .mm-caption { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .sources { font-size: 13px; }
+    .sources a { text-decoration: underline; text-underline-offset: 3px; }
+    .guide-footer { max-width: 980px; margin: 0 auto 70px; padding: 26px; background: var(--yellow); color: #20222a; border: 3px solid var(--line); border-radius: 20px; box-shadow: 8px 8px 0 var(--shadow); }
+    .guide-footer strong { display: block; margin-bottom: 7px; font-size: 21px; }
+    .guide-footer p { margin: 0 0 14px; }
+    .back-top { position: fixed; right: 22px; bottom: 22px; z-index: 35; width: 48px; height: 48px; background: var(--yellow); color: #20222a; border: 2px solid var(--line); border-radius: 15px; box-shadow: 5px 5px 0 var(--shadow); cursor: pointer; font-family: "Arial Black", sans-serif; font-size: 20px; }
+    .toast { position: fixed; left: 50%; bottom: 26px; z-index: 250; transform: translateX(-50%); padding: 10px 16px; background: var(--yellow); color: #20222a; border: 2px solid var(--line); border-radius: 12px; box-shadow: 5px 5px 0 var(--shadow); font-weight: 800; }
+    .nav-overlay { display: none; }
+
+    html[data-theme="dark"] .brand-mark,
+    html[data-theme="dark"] .nav-link.active,
+    html[data-theme="dark"] .logic-node,
+    html[data-theme="dark"] .section-number,
+    html[data-theme="dark"] th,
+    html[data-theme="dark"] code:not(pre code),
+    html[data-theme="dark"] .quiz-feedback.correct,
+    html[data-theme="dark"] .quiz-feedback.wrong,
+    html[data-theme="dark"] .guide-footer,
+    html[data-theme="dark"] .back-top,
+    html[data-theme="dark"] .toast,
+    html[data-theme="dark"] .side-note { color: #20222a; }
+    html[data-theme="dark"] .nav-link.active .nav-num { color: var(--ink); }
+    html[data-theme="dark"] .mm-node text { fill: #20222a; }
+    html[data-theme="dark"] .btn[aria-pressed="true"] { color: #20222a; }
+    html[data-theme="dark"] .copy-code:hover { color: #20222a; }
+    html[data-theme="dark"] .mm-link:hover rect { filter: none; }
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .step,
+    html[data-theme="dark"] .note,
+    html[data-theme="dark"] .warning,
+    html[data-theme="dark"] .quiz-item { background: var(--surface); }
+
+    @media (max-width: 1180px) {
+      :root { --sidebar: 250px; }
+      .hero { padding-inline: 32px; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; }
+      .content { padding-inline: 32px; }
+    }
+    @media (max-width: 920px) {
+      :root { --header: 64px; }
+      .site-header { padding: 0 16px; gap: 10px; }
+      .brand-text { display: none; }
+      .menu-button { display: inline-flex; }
+      .sidebar { top: calc(var(--header) + 7px); width: min(320px, 88vw); transform: translateX(-105%); transition: transform 300ms var(--ease); box-shadow: 8px 0 0 var(--shadow); }
+      body.nav-open .sidebar { transform: translateX(0); }
+      .nav-overlay { display: block; position: fixed; inset: calc(var(--header) + 7px) 0 0; z-index: 39; background: #12151d55; opacity: 0; pointer-events: none; transition: opacity 240ms ease-out; }
+      body.nav-open .nav-overlay { opacity: 1; pointer-events: auto; }
+      .page { width: 100%; max-width: 100vw; margin-left: 0; }
+      .hero { padding: 42px 24px 28px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .logic-board { max-width: 560px; }
+      .content { padding: 12px 24px 60px; }
+      .cards { grid-template-columns: 1fr; }
+      .two-col, .before-after { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 15px; }
+      .site-header { width: 100vw; max-width: 100vw; gap: 7px; padding: 0 12px; overflow: hidden; }
+      .brand, .header-actions { flex: 0 0 auto; }
+      .brand-mark { width: 38px; height: 38px; }
+      .btn { min-height: 38px; padding: 7px 9px; }
+      .btn .btn-label { display: none; }
+      .header-actions { gap: 6px; }
+      .hero { width: 100vw; max-width: 100vw; padding: 36px 18px 26px; }
+      .hero h1 { font-size: 37px; }
+      .hero-copy { font-size: 16px; }
+      .hero-grid, .logic-board { width: 100%; min-width: 0; }
+      .content { width: 100vw; max-width: 100vw; padding: 10px 18px 54px; }
+      .section-header { grid-template-columns: 66px 1fr; box-shadow: 5px 5px 0 var(--accent); }
+      .section-number { min-height: 84px; font-size: 27px; }
+      .section-heading { padding: 12px 14px; }
+      .section-heading h2 { font-size: 21px; }
+      .mindmap-panel { padding: 10px; overflow-x: auto; }
+      .mindmap-panel svg { min-width: 680px; }
+      .guide-footer { margin-inline: 18px; padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+    @media print {
+      body { background: #fff; color: #000; font-size: 10pt; }
+      body::before, .spectrum, .reading-progress, .site-header, .sidebar, .hero-actions, .logic-board, .back-top, .copy-code, .nav-overlay, .idea-tool { display: none !important; }
+      .page { width: 100%; margin: 0; }
+      .hero, .content { max-width: none; padding: 0 0 20px; }
+      .hero h1 { font-size: 30pt; }
+      .hero-grid { display: block; }
+      .section { break-before: page; }
+      .section-header, .card, .step, .table-wrap, pre, .quiz-item, .guide-footer, .mindmap-panel { box-shadow: none !important; }
+      .table-wrap { overflow: visible; }
+      pre { white-space: pre-wrap; word-break: break-word; }
+    }
+  
+  /* Multi-device comfort */
+  @media (max-width: 1024px) {
+    .header-title, .desktop-only { display: none; }
+    .hero-grid, .grid, .cards, .two-col, .before-after, .fact-grid, .day-grid, .term-grid { grid-template-columns: 1fr; }
+    .hero, .content, .guide-content { padding-inline: 24px; }
+  }
+  @media (max-width: 600px) {
+    .btn, .nav-link, .jump-link, #site-panel a, #site-panel button { min-height: 44px; }
+    .site-header { padding-inline: 10px; }
+    .wrap { width: calc(100% - 24px); }
+    .table-wrap, pre, .mindmap-panel { -webkit-overflow-scrolling: touch; }
+    #site-controls { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+    #site-panel { width: min(260px, calc(100vw - 24px)); }
+    .card { padding: 18px; }
+    h1, .hero h1, .section-heading h2 { overflow-wrap: anywhere; }
+  }
+  @media (pointer: coarse) {
+    button, a.btn, .nav-link, .jump-link, #site-panel a, #site-panel button { min-height: 44px; }
+  }
+
+
+/* ux-layer: 统一动效、排版节奏、衔接与适配 */
+:root {
+  --ux-dur-fast: 140ms; --ux-dur: 220ms; --ux-dur-slow: 360ms;
+  --ux-ease: cubic-bezier(.22, 1, .36, 1);
+  --ux-radius: 14px; --ux-radius-lg: 18px; --ux-measure: 72ch;
+  --ux-font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ux-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:where(body) { font-family: var(--ux-font); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:where(p, li) { max-width: var(--ux-measure); }
+:where(table) { font-variant-numeric: tabular-nums; }
+:where(code, pre, kbd, samp) { font-family: var(--ux-mono); }
+:where(a) { text-underline-offset: 3px; }
+:where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--cyan, #71ddff); outline-offset: 2px; border-radius: 6px; }
+:where(.btn, .card, .tile, .panel, .ux-next a) { transition: transform var(--ux-dur) var(--ux-ease), box-shadow var(--ux-dur) var(--ux-ease), background-color var(--ux-dur-fast) linear; }
+:where(img) { max-width: 100%; height: auto; }
+.ux-ready img[decoding="async"] { opacity: 0; transition: opacity var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready img[decoding="async"].ux-loaded { opacity: 1; }
+.ux-ready .ux-fade { opacity: 0; transform: translateY(10px); transition: opacity var(--ux-dur-slow) var(--ux-ease), transform var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready .ux-fade.ux-in { opacity: 1; transform: none; }
+.ux-next { max-width: 1120px; margin: 40px auto 0; padding: 20px 22px; border: 2px solid var(--line, #4c4f5c); border-radius: var(--ux-radius-lg); background: var(--surface, #ffffff); box-shadow: 6px 6px 0 var(--shadow, #d9dfec); }
+.ux-next h2 { margin: 0 0 12px; font-size: 18px; }
+.ux-next h2 span { font-weight: 400; opacity: .7; }
+.ux-next .ux-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.ux-next a { display: block; min-height: 44px; padding: 12px 14px; border: 2px solid var(--line, #4c4f5c); border-radius: 12px; text-decoration: none; background: var(--soft, #f1f4fa); color: inherit; }
+.ux-next a:hover, .ux-next a:focus-visible { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--cyan, #71ddff); }
+.ux-next a strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.ux-next a span { font-size: 13px; color: var(--muted, #697086); }
+@media (max-width: 600px) { .ux-next { margin: 28px 14px 0; padding: 16px; box-shadow: 4px 4px 0 var(--shadow, #d9dfec); } }
+@media print { .ux-next, .bar, .topbar, .site-header, #back-top, .fab, .fab-top { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :where(*) { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .ux-ready .ux-fade { opacity: 1; transform: none; }
+}
+</style>
+<style id="ux-compact">
+/* 减法：目录克制、动效克制、设置移到右上角 */
+@media (min-width: 1000px) {
+  .sidebar { width: 252px; padding: 18px 16px 28px; }
+  .nav-link { min-height: 36px; }
+  .toc-panel { width: min(300px, calc(100vw - 32px)); max-height: min(60vh, 480px); padding: 12px; }
+}
+.chapter-nav { gap: 4px; }
+.nav-link { padding: 6px 10px; grid-template-columns: 26px 1fr; gap: 8px; font-size: 13px; font-weight: 500; border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; transition: background-color 120ms linear, border-color 120ms linear; }
+.nav-link:hover, .nav-link.active, .nav-link[aria-current="true"] { background: var(--soft, #f1f4fa); transform: none; box-shadow: none; }
+.nav-link.active, .nav-link[aria-current="true"] { border-left-color: var(--ink, #2c2c2a); }
+.nav-num { width: 26px; height: 22px; background: transparent; border: 0; color: var(--muted, #697086); font-family: inherit; font-size: 11px; font-weight: 500; }
+.nav-heading { margin: 0 0 6px; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted, #697086); }
+.nav-divider { margin: 10px 0; height: 1px; opacity: .35; }
+#site-controls { top: calc(var(--header, 72px) + 10px); bottom: auto; right: 18px; }
+#site-panel { grid-template-columns: repeat(2, minmax(88px, auto)); }
+.ux-ready .ux-fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+.ux-ready img[decoding="async"] { opacity: 1 !important; transition: none !important; }
+.btn, .card, .tile, .panel, .ux-next a { transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear; }
+.btn:hover, .card:hover, .tile:hover, .ux-next a:hover { transform: none; }
+.ux-next a span { display: none; }
+</style>
+
+<style id="zone-nav">
+/* 统一分区导航：把全站结构摊开，读者不用自己找 */
+.zone-strip { max-width: 1120px; margin: 0 auto; padding: 16px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.zone-box { border: 2px solid var(--line, #4c4f5c); border-radius: 16px; background: var(--surface, #fff); padding: 12px 14px 10px; }
+.zone-box > p { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-box a { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 14px; line-height: 1.35; text-decoration: none; color: var(--ink, #2c2c2a); }
+.zone-box a:hover { background: var(--soft, #f1f4fa); }
+.zone-box a[aria-current="page"] { background: var(--soft, #f1f4fa); font-weight: 800; box-shadow: inset 3px 0 0 var(--ink, #2c2c2a); }
+.zone-side { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--line, #4c4f5c); }
+.zone-side > p { margin: 0 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-side .zgrp { margin-bottom: 12px; }
+.zone-side .zgrp > span { display: block; margin: 0 0 4px; padding: 0 10px; font-size: 12px; font-weight: 800; color: var(--ink, #2c2c2a); }
+.zone-side a { display: block; padding: 6px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.35; text-decoration: none; color: var(--muted, #697086); }
+.zone-side a:hover { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); }
+.zone-side a[aria-current="page"] { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); font-weight: 800; border-left-color: var(--ink, #2c2c2a); }
+.nav-group-title { margin: 16px 0 6px; padding: 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.nav-group-title:first-child { margin-top: 2px; }
+.zone-title { margin: 26px 0 12px; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.zone-title:first-of-type { margin-top: 6px; }
+.chapter-nav .nav-divider { display: none; }
+.hdr-tools { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 900px) { .zone-strip { grid-template-columns: 1fr; padding: 14px 14px 0; } }
+@media print { .zone-strip, .zone-side { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <button class="btn menu-button" id="menu-button" aria-label="打开学习目录" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="brand" href="#top" id="brand-link"><span class="brand-mark">AI4S</span><span class="brand-text"><strong id="brand-title">研究工作台</strong><small id="brand-subtitle">科学计算与论文表达</small></span></a>
+    <div class="header-actions">
+      <button class="btn" id="lang-button" aria-label="切换中英文"><span id="lang-label">EN</span></button>
+      <button class="btn" id="theme-button" aria-label="切换白天黑夜" aria-pressed="false"><span id="theme-icon">☾</span></button>
+    </div>
+  </header>
+
+  <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+  <aside class="sidebar" aria-label="工作台目录">
+    <p class="nav-heading" id="nav-heading">学习目录</p>
+    <nav class="chapter-nav" id="chapter-nav"></nav>
+    <nav class="zone-side" aria-label="全站分区"><p>全站分区</p>
+<div class="zgrp"><span>工作台</span>
+<a href="AI-for-Science-研究工作台.html" aria-current="page">研究工作台</a>
+</div>
+<div class="zgrp"><span>学习</span>
+<a href="AI-for-Science-科研写作入门.html">科研写作入门</a>
+<a href="计算机科学学术论文写作与投稿指南.html">通用论文指南</a>
+</div>
+<div class="zgrp"><span>案例</span>
+<a href="AI4S-细分方向与技术路线综述.html">综述全文</a>
+<a href="AI4S-案例拆解.html">案例拆解</a>
+<a href="AI4S-公开研究路线.html">公开研究路线</a>
+</div>
+<div class="zgrp"><span>其他</span>
+<a href="index.html">首页</a>
+<a href="AI-for-Science-研究思维导图.xmind">思维导图文件</a>
+</div></nav>
+    <div class="nav-divider"></div>
+    <div class="side-note"><strong id="side-note-title">使用方式</strong><span id="side-note-text">先把想法排成推理链，再选研究路线，最后写成能检查的模板。</span></div>
+  </aside>
+
+  <main class="page" id="top">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1 id="hero-title"><span id="hero-kicker">写给 AI/CS 背景、转向 AI4S 的研究者</span><span id="hero-headline">把跳跃的联想<br>收成可复核的研究路线</span></h1>
+          <p class="hero-copy" id="hero-copy"></p>
+          <div class="reader-box"><strong id="reader-title">你会练到什么</strong><span id="reader-copy"></span></div>
+          <div class="hero-actions">
+            <a class="btn" id="start-link" href="#logic"><span id="start-label">先学逻辑压束</span></a>
+            <a class="btn" id="hyff-link" href="#hyff"><span id="hyff-jump">看 HYFF 样例</span></a>
+          </div>
+        </div>
+        <div class="logic-board">
+          <h2 id="board-title">一条想法要穿过的五道门</h2>
+          <div class="logic-row" id="logic-row"></div>
+          <p class="logic-caption" id="logic-caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <article class="content" id="content"></article>
+
+    <footer class="guide-footer" id="footer">
+      <strong id="footer-title"></strong>
+      <p id="footer-copy"></p>
+      <a class="btn" id="footer-cs-link" href="计算机科学学术论文写作与投稿指南.html#chapter-3"><span id="footer-cs-label">跳到通用实验规范</span></a>
+    </footer>
+  </main>
+
+  <button class="back-top" id="back-top" aria-label="返回顶部" hidden>↑</button>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    const PAGES = {
+      zh: {
+        title: "AI for Science 研究工作台",
+        brandTitle: "研究工作台", brandSubtitle: "科学计算与论文表达",
+        navHeading: "学习目录",
+        langLabel: "EN", themeLabel: "☾",
+        mindLabel: "思维导图", xmindLabel: "打开脑图", csLabel: "通用指南", introLabel: "入门页", printLabel: "保存 PDF",
+        heroKicker: "写给 AI/CS 背景、转向 AI4S 的研究者",
+        heroHeadline: "把跳跃的联想<br>收成可复核的研究路线",
+        heroCopy: "你已经有计算机和 AI 底子，科学部分多半靠自己补。下面把科学计算、AI4S 路线、HYFF 建模和论文表达放在一条推理链上，学完能写清一个问题怎样变成证据。",
+        readerTitle: "你会练到什么",
+        readerCopy: "练两件事：联想可以跨领域跑，落到纸面时按前提、证据、边界和复用出口写。",
+        startLabel: "先学逻辑压束", hyffJump: "看 HYFF 样例",
+        boardTitle: "一条想法要穿过的五道门",
+        boardNodes: ["发散区：允许跨域联想", "前提门：对象、单位、约束", "推理链：观察 → 假设 → 预测", "验证门：实验 / 仿真 / 复核", "出口：工具、论文、或放弃"],
+        boardCaption: "跳跃负责发现连接，链条负责让连接可被别人复核。两者分开，脑子会轻松很多。",
+        sideNoteTitle: "使用方式", sideNoteText: "先把想法排成推理链，再选研究路线，最后写成能检查的模板。",
+        mindTitle: "思维导图", mindLabel: "点击节点跳到对应章节", mindCaption: "脑图按研究流程组织；旁边的 .xmind 文件可以在思维导图软件里继续扩展。",
+        mindCenter: "AI4S 科学计算",
+        mindNodes: [
+          { label: "读者与逻辑", href: "#logic", color: "var(--red)" },
+          { label: "范式地图", href: "#paradigm", color: "var(--orange)" },
+          { label: "HYFF 与科学计算", href: "#hyff", color: "var(--yellow)" },
+          { label: "Hyra 工作流", href: "#hyra", color: "var(--green)" },
+          { label: "选题与创造", href: "#ideation", color: "var(--cyan)" },
+          { label: "系统与叙事", href: "#systems", color: "var(--blue)" },
+          { label: "中英表达", href: "#expression", color: "var(--purple)" },
+          { label: "开卷学习", href: "#study", color: "var(--pink)" }
+        ],
+        footerTitle: "先写清一条推理链，再扩大研究版图。",
+        footerCopy: "AI for Science 现在更像一组会叠加的研究路线。把每次探索留下可复用的工具、证据和模板，下一次就不必从零开始。",
+        footerCsLabel: "跳到通用实验规范",
+        copyLabel: "复制模板", copied: "已复制", ideaToolTitle: "想法整理器", ideaToolCopy: "把脑子里一下跳到的几步先拆开。填完再决定要不要继续投入。",
+        ideaFields: ["原始想法", "观察或已知事实", "假设", "可检验预测", "最小验证", "当前结论边界"], ideaButton: "整理成推理链", ideaEmpty: "至少填写原始想法。", ideaOutputTitle: "整理后的推理链",
+        quizTitle: "五题压力测试", quizCopyWrong: "再想一下：这里跳过了哪一步推理？",
+        sourcesTitle: "资料说明", sources: [
+          "HYFF、Overall/Mission/Worker、Books、Review Worker 和 skill 的说法来自腾讯混元 2026-11-02 官方发布。",
+          "页面里的规模、速度和模拟时长是官方报告结果。想看别人是否复现，请查公开仓库和技术报告。",
+          "这里只借这些机制安排自己的研究记录，没有把内部实现当成事实，也没有替官方验证效果。"
+        ],
+        sections: [
+          { id: "logic", num: "01", color: "var(--red)", kicker: "第 1 站 · 思维压束", title: "保留跳跃，把推理过程补全", lead: "交叉前沿需要联想。累的是联想刚出现就直接跳到结论、实验、投稿和下一篇文章。这里用两套节奏处理：发散时允许连接远处概念，收敛时每一步只解决一个问题。", blocks: [
+            { type: "cards", items: [
+              ["发散区", "一次只记连接：这个物理系统让我想到哪个模型、哪类算子、哪篇系统论文。暂不判断价值。"],
+              ["前提门", "补上对象、单位、守恒量、边界条件、数据真值和评价约束。前提没齐，想法先停在停车场。"],
+              ["收敛区", "按观察、假设、预测、实验、结论顺序写。每步只允许回答当前问题。"]
+            ]},
+            { type: "steps", items: [
+              ["1", "写一句原始想法，不修饰。"],
+              ["2", "标出跳过的环节：前提、机制、证据、比较对象、适用边界。"],
+              ["3", "把缺失环节变成待查事实或待做实验，不把它写成结论。"],
+              ["4", "给这条想法一个出口：可复用工具、论文主张、停车场，或明确放弃。"]
+            ]},
+            { type: "template", label: "推理链模板", code: "观察：[可核对的现象或文献结果]\n假设：[一个可错的解释]\n预测：若假设成立，在 [条件] 下应观察到 [结果]\n验证：[最小实验 / 仿真 / 数学论证]\n结论：[在什么范围内成立]\n出口：[工具 / 论文 / 停车场 / 放弃]" },
+            { type: "note", text: "前置条件没齐时，先别回答。把问题记下来，等对象、单位和数据都定好再说。" },
+            { type: "links", items: [["通用指南 · 中心主张", "计算机科学学术论文写作与投稿指南.html#chapter-0"], ["入门页 · 问题转译", "AI-for-Science-科研写作入门.html#lesson-2"]] }
+          ]},
+          { id: "paradigm", num: "02", color: "var(--orange)", kicker: "第 2 站 · 范式地图", title: "AI4S 没有一套固定范式，先学会选路线", lead: "现在没有一套固定打法。你会碰到专用科学模型、agent 解题、造工具、科学计算代理和闭环实验。按问题选一条就行。", blocks: [
+            { type: "table", head: ["路线", "研究对象", "核心产物", "写作时最容易问的问题"], rows: [
+              ["专用科学模型", "一个明确科学任务", "预测或生成模型", "它解决了此前做不到的哪一类对象？"],
+              ["科学计算代理", "昂贵仿真 / PDE / 力场", "精度—速度—稳定性权衡", "误差、守恒和外推范围写清了吗？"],
+              ["通用 agent 解题", "有明确评分规则的问题", "答案或证明", "一次成功能否沉淀给下一次研究？"],
+              ["造工具", "科学模型、工作流、验证器", "可复用模型 / skill / 流程", "工具被多少下游任务调用？"],
+              ["闭环实验", "可自动执行的实验空间", "模型—实验—新数据循环", "预算、停止规则、独立复核在哪里？"]
+            ]},
+            { type: "cards", items: [
+              ["问题决定路线", "先判断评分是否清晰、数据是否足够、物理约束是否强、实验反馈是否可得。"],
+              ["路线决定证据", "代理模型要精度与速度前沿；造工具要下游复用证据；闭环系统要同预算基线比较。"],
+              ["证据决定表达", "标题、摘要、主图和实验结构都围绕这条路线真正赢的指标。"]
+            ]},
+            { type: "warning", text: "别把“用了 agent”或“用了基础模型”写成范式贡献。要写清这套工具改变了哪一类科学任务的成本、精度、可验证性或复用范围。" },
+            { type: "template", label: "范式选择卡", code: "科学对象：[object / scale]\n当前瓶颈：[data / simulation / search / validation]\n评分是否清晰：[yes / no + criterion]\n物理约束：[conservation, symmetry, units, boundary]\n本轮产物：[answer / surrogate / tool / workflow / skill]\n下游复用：[which tasks will call it again]" },
+            { type: "links", items: [["通用指南 · 会议匹配", "计算机科学学术论文写作与投稿指南.html#chapter-5"], ["入门页 · AI 的角色", "AI-for-Science-科研写作入门.html#lesson-1"]] }
+          ]},
+          { id: "hyff", num: "03", color: "var(--yellow)", kicker: "第 3 站 · HYFF 思路", title: "从力场模型学科学计算：先定义物理量，再谈网络", lead: "腾讯混元官方把 HYFF 定义为面向分子模拟的原子级基础模型：输入原子种类和坐标，预测体系能量与每个原子受到的力，作为机器学习力场驱动分子动力学模拟。这个定义已经把科学计算论文的主线给出来了。", blocks: [
+            { type: "steps", items: [
+              ["1", "科学对象：原子种类、三维坐标、体系规模、带电与开壳层状态。"],
+              ["2", "输出物理量：能量 E 与每原子力 F；力与能量梯度相关，单位和符号要一致。"],
+              ["3", "真值来源：大规模量子化学计算数据；记录计算层级、构型采样和误差。"],
+              ["4", "模型先验：按元素调用对应子网络；写清这个设计如何控制计算开销。"],
+              ["5", "评价维度：能量误差、力误差、单步 MD 耗时，以及精度—速度帕累托前沿。"],
+              ["6", "下游验证：大规模体系能否稳定模拟，能否复现有意义的物理现象或反应过程。"]
+            ]},
+            { type: "note", text: "官方报告列出的 HYFF 规模为 230 万到 12 亿参数，覆盖 83 种元素，并与 16 个公开模型比较；近 6 万原子水通道蛋白体系 100 纳秒模拟、4.6 万原子酶体系中的成键断键过程属于官方展示的下游模拟。这里学习的是证据组织方式，数字需以技术报告和独立复现为准。" },
+            { type: "table", head: ["学习层", "要补的科学计算概念", "要写进论文的内容"], rows: [
+              ["物理", "势能面、力、守恒量、边界条件", "输出变量、单位、物理一致性"],
+              ["数值", "离散化、积分步长、稳定性、误差累积", "模拟协议、失败模式、时长与规模"],
+              ["数据", "量子化学标签、构型覆盖、训练/测试划分", "数据来源、去重、外推条件"],
+              ["模型", "等变/不变性、元素条件子网络", "归纳偏置与计算成本"],
+              ["验证", "误差—速度前沿、长时间轨迹、物理事件", "主结果、消融、适用边界"]
+            ]},
+            { type: "template", label: "科学计算论文一句话", code: "For [scientific system] under [conditions], [model] maps [physical inputs] to [physical outputs] with [accuracy/cost profile], enabling [downstream simulation or decision] within [validated scope]." },
+            { type: "links", items: [["官方发布 · HYFF 段落", "https://mp.weixin.qq.com/s?__biz=MzkwODU2OTQyNQ==&mid=2247498763&idx=1&sn=279f8fb4e43a987fdc0aa2af0b0f7958"], ["通用指南 · 实验设计", "计算机科学学术论文写作与投稿指南.html#chapter-3"]] }
+          ]},
+          { id: "hyra", num: "04", color: "var(--green)", kicker: "第 4 站 · Hyra 启发", title: "把一次探索留成下一次能用的工具", lead: "Hyra 2.0 公开材料把重点从单次解题移到工具升级。对个人研究者，可以把它压缩成一套纸上工作流：目标层、问题层、执行层、独立复核、分层记忆、可复用 skill。", blocks: [
+            { type: "cards", items: [
+              ["Overall：目标与预算", "每周只定一个主问题、一个算力或时间预算、一个停止条件。"],
+              ["Mission：长期问题", "维护假设、已排除路线、当前结论范围、下一步验证，不靠聊天记录回忆。"],
+              ["Worker：执行与证据", "每次实验留下代码版本、配置、原始日志、失败原因和图表脚本。"]
+            ]},
+            { type: "steps", items: [
+              ["1", "Research Board：记录想法、证据、决策，不记录未核实灵感。"],
+              ["2", "分层记忆：当前观察、已验证结果、人工约定分开存。"],
+              ["3", "Review Worker：用新上下文只看原始问题和证据，重新检查结论。"],
+              ["4", "Books：只收可迁移做法，并写清理由、适用条件和原始证据。"],
+              ["5", "Skill：把重复出现的排查、验证、绘图流程写成可复用模板。"]
+            ]},
+            { type: "note", text: "联想照样产生。进入下周主线的，只留经过复核、还能复用给下一次的内容。" },
+            { type: "template", label: "个人研究板", code: "主问题：[one line]\n预算：[time / compute / experiments]\n当前假设：[falsifiable statement]\n已排除路线：[route + evidence]\n本轮证据：[code revision, log, figure]\n独立复核：[what was rechecked]\n可复用 skill：[method + condition + artifact]\n下周只做：[single next action]" },
+            { type: "links", items: [["官方发布 · Harness 与 Books", "https://mp.weixin.qq.com/s?__biz=MzkwODU2OTQyNQ==&mid=2247498763&idx=1&sn=279f8fb4e43a987fdc0aa2af0b0f7958"], ["通用指南 · 可复现性", "计算机科学学术论文写作与投稿指南.html#chapter-3"]] }
+          ]},
+          { id: "ideation", num: "05", color: "var(--cyan)", kicker: "第 5 站 · 选题与创造", title: "让联想有题目，让题目有验证", lead: "先放开生成候选，再用问题是否真实、表达是否清楚、简单基线是否够用、谁会受益、两周能不能试出来这五关收束。", blocks: [
+            { type: "table", head: ["动作", "它对跳跃思维做什么", "落地问题"], rows: [
+              ["问题优先 / 方案优先", "判断起点是痛点还是新技术", "谁真的需要，已有方案卡在哪里？"],
+              ["张力寻找", "把互相冲突的目标变成题目", "精度与成本、通用与专精、可解释与性能，哪个 trade-off 是假定的？"],
+              ["抽象阶梯", "把单点想法移到更一般或更具体的层级", "上移是框架，下移是极限条件，平移是相邻领域。"],
+              ["约束操作", "区分硬约束、软约束、隐藏假设", "去掉哪一个约定，问题会变形？"],
+              ["结构类比", "只迁移机制，不迁移表面词汇", "源领域的可检验预测能否搬过来？"],
+              ["简洁性测试", "压住复杂度崇拜", "一个认真调过的简单基线能否打平？"],
+              ["边界探测", "找方法何时失效", "分布外、规模、时间漂移、组合能力分别怎样？"]
+            ]},
+            { type: "template", label: "两句话测试", code: "[领域] 在 [具体条件] 下仍受限于 [瓶颈]，因为 [可核对原因]。\n本文用 [关键机制] 把 [输入] 转成 [可验证输出]，从而在 [评价维度] 上改善 [科学决策]。" },
+            { type: "note", text: "先生成 10 个候选再用问题真实性、两句话表达、简单基线、受益者和两周试点过滤。保留被淘汰的候选，它们以后可能和别的约束重新组合。" },
+            { type: "links", items: [["通用指南 · 文献综述", "计算机科学学术论文写作与投稿指南.html#chapter-2"], ["入门页 · 研究缺口", "AI-for-Science-科研写作入门.html#lesson-2"]] }
+          ]},
+          { id: "systems", num: "06", color: "var(--blue)", kicker: "第 6 站 · 系统与叙事", title: "AI4S 系统论文：X 在环境 Z 下对任务 Y 更好", lead: "如果你的成果是一套模型加工作流，先把目标环境和应用写清。设计、实现、端到端比较、微基准、规模测试各回答一个问题。", blocks: [
+            { type: "steps", items: [
+              ["1", "写 thesis：X is better for Y in Z。X 是系统，Y 是科学任务，Z 是硬件、数据规模或实验条件。"],
+              ["2", "把 Introduction 的缺口 G1、G2、G3 与 Design 的回答 A1、A2、A3 一一对应。"],
+              ["3", "Design 每个关键选择都写替代方案与取舍；Implementation 写真实构建，不伪造部署。"],
+              ["4", "Evaluation 用端到端比较、微基准或消融、可扩展性三类证据支撑 thesis。"],
+              ["5", "每个结论写三次：小节开头写预期，正文写结果，图题写证据。"]
+            ]},
+            { type: "warning", text: "围绕已经成立的优势写。主张缩到证据能支持的范围；不占优的指标不必设成主战场；别按实验日志顺序写“先做了什么、后来失败了什么”。" },
+            { type: "table", head: ["章节", "AI4S 工具论文要回答", "常见漏项"], rows: [
+              ["Introduction", "科学任务、环境、缺口、thesis", "只有模型 novelty，没有目标 workload"],
+              ["Background", "领域术语、真实观测、约束", "把生产成本写成猜测"],
+              ["Design", "架构、数据流、替代方案", "只描述模块，不解释选择"],
+              ["Implementation", "代码规模、集成、工程决策", "把未实现功能写成已部署"],
+              ["Evaluation", "端到端、微基准、规模、失败边界", "只给平均指标，没有耗时和资源"]
+            ]},
+            { type: "links", items: [["通用指南 · Method 与 Experiment", "计算机科学学术论文写作与投稿指南.html#chapter-1"], ["通用指南 · 审稿人视角", "计算机科学学术论文写作与投稿指南.html#chapter-5"]] }
+          ]},
+          { id: "expression", num: "07", color: "var(--purple)", kicker: "第 7 站 · 表达", title: "中英文都写直：主张、证据、边界", lead: "删掉没有信息量的铺垫，也别急着写自己的缺点。每段话只回答一个问题。", blocks: [
+            { type: "before-after", bad: "随着人工智能的不断发展，AI for Science 已经成为至关重要的研究方向。本文进行了初步探索，效果仍有不足，但也为后续研究提供了一定的参考。", good: "本文研究 [具体科学对象] 在 [条件] 下的 [瓶颈]。我们构建 [工具/模型]，在 [相同预算] 下把 [决策指标] 从 [基线] 改善到 [结果]。结论限定于 [已验证范围]。", badLabel: "改写前", goodLabel: "改写后" },
+            { type: "before-after", bad: "Unfortunately, our method only achieves limited improvement and still lags behind the classical solver on several cases.", good: "Under [target workload], our method reduces [cost metric] from [A] to [B] while keeping [accuracy constraint]. The classical solver remains the preferred choice for [condition outside our scope].", badLabel: "Before", goodLabel: "After" },
+            { type: "table", head: ["要表达", "中文推荐句式", "English pattern"], rows: [
+              ["研究缺口", "已有方法在 [条件] 下受限于 [具体原因]。", "Prior methods are limited by [specific cause] under [condition]."],
+              ["核心洞察", "我们利用 [机制] 把 [输入] 转为 [可验证输出]。", "We use [mechanism] to map [input] to [verifiable output]."],
+              ["主要结果", "在 [相同预算] 下，[指标] 从 [A] 变为 [B]。", "Under the same [budget], [metric] changes from [A] to [B]."],
+              ["边界", "结论适用于 [范围]；[未测条件] 仍需验证。", "The claim holds for [scope]; [untested condition] requires validation."]
+            ]},
+            { type: "note", text: "中文少堆“赋能、深入探讨、至关重要”这类空词，英文少用 actually、crucial、robust、highlight。技术术语和真实限定该留就留。" },
+            { type: "links", items: [["通用指南 · 学术英语", "计算机科学学术论文写作与投稿指南.html#chapter-4"], ["通用指南 · Rebuttal", "计算机科学学术论文写作与投稿指南.html#chapter-6"]] }
+          ]},
+          { id: "paper", num: "08", color: "var(--pink)", kicker: "第 8 站 · 论文与投稿", title: "从结果到论文：每一节回答一个问题", lead: "论文写不顺，多半是问题、证据和边界还混在一起。按章节分工写，每节只回答自己的问题。", blocks: [
+            { type: "table", head: ["章节", "只回答什么", "写完怎么检查"], rows: [
+              ["Title / Abstract", "研究什么，做出什么，最强结果是什么", "删掉标题里没有证据支撑的形容词和范围"],
+              ["Introduction", "问题为什么重要，已有方法卡在哪，本文给什么", "陌生读者能否复述问题、缺口、方法和证据"],
+              ["Related Work", "最接近的工作差在哪里", "按方法或假设分组，别逐篇报菜名"],
+              ["Method", "输入、输出、假设、关键步骤、复现信息", "符号、单位、版本和数据划分能否对上"],
+              ["Experiment", "每个实验证明哪项主张", "主结果、消融、不确定性、失败条件是否齐全"],
+              ["Limitations / Conclusion", "结论到哪为止，记忆点是什么", "结论没有比证据更宽"]
+            ]},
+            { type: "steps", items: [
+              ["1", "先找文献：存检索式、筛选标准和证据表；每条引用核对原文。"],
+              ["2", "再选会议：核对当年 CFP、页数、匿名、补充材料和 AI 使用政策。"],
+              ["3", "投稿前做模拟审稿：AI 侧看基线与泄漏，领域侧看数据和实验条件。"],
+              ["4", "收到意见先分类：技术错误、证据不足、表达不清、格式问题。"],
+              ["5", "Rebuttal 逐点回应：直接回答、给证据、写修订位置，不替审稿人攻击自己。"]
+            ]},
+            { type: "template", label: "论文主线一页纸", code: "问题：[具体科学任务 + 条件]\n缺口：[已有方法卡在哪里]\n方法：[模型 / 工具 / 工作流]\n证据：[主结果 + 消融 + 验证]\n边界：[结论适用到哪里]\n投稿：[目标 venue + 当年规则]" },
+            { type: "links", items: [["中文通用指南 · 论文结构", "计算机科学学术论文写作与投稿指南.html?zh=1#chapter-1"], ["中文通用指南 · 投稿与 Rebuttal", "计算机科学学术论文写作与投稿指南.html?zh=1#chapter-5"], ["中文入门页 · 术语与模板", "AI-for-Science-科研写作入门.html?zh=1#templates"]] }
+          ]},
+          { id: "study", num: "09", color: "var(--pink)", kicker: "第 8 站 · 开卷学习", title: "四周补地基，不追求一次读完", lead: "科学计算补的是物理量和数值验证习惯；AI4S 补的是研究路线和证据链；写作补的是把推理过程显式写出来。每周只留一个可见产物。", blocks: [
+            { type: "table", head: ["周次", "读什么", "写一个产物", "验收问题"], rows: [
+              ["第 1 周", "PDE、边界条件、离散化、稳定性、守恒量、误差", "一张科学对象—变量—单位—边界表", "模型输出违反守恒量时，我能否发现？"],
+              ["第 2 周", "代理模型、神经算子、机器学习力场、主动学习", "一张精度—速度—成本评价表", "哪个指标对应真实科研决策？"],
+              ["第 3 周", "数据真值、分组划分、泄漏、消融、不确定性", "一份主张—证据矩阵", "每项贡献是否都有直接证据？"],
+              ["第 4 周", "系统论文结构、优势叙事、Rebuttal", "一页摘要与引言", "陌生读者能否复述 thesis 和边界？"]
+            ]},
+            { type: "template", label: "开卷笔记固定格式", code: "来源：[paper / chapter / official report]\n科学对象：[object]\n物理量：[variables, units, invariants]\n方法假设：[assumptions]\n证据：[data, baseline, metric, validation]\n我能复用：[tool / check / template]\n我没看懂：[specific question]" },
+            { type: "links", items: [["通用指南 · 总检查清单", "计算机科学学术论文写作与投稿指南.html#appendix-a"], ["入门页 · 七天学习安排", "AI-for-Science-科研写作入门.html#study-plan"]] }
+          ]}
+        ],
+        quiz: [
+          { q: "HYFF 的输入和输出是什么？", options: ["文本提示与论文摘要", "原子种类、坐标 → 能量与每原子力", "图像标签 → 分类概率"], answer: "b", msg: "正确。它是机器学习力场，输出直接服务分子动力学。" },
+          { q: "跳跃想法出现后，第一步应做什么？", options: ["立刻决定投稿会议", "写出原始想法并标出跳过的前提", "直接训练最大的模型"], answer: "b", msg: "正确。先让隐含前提可见，再决定验证方式。" },
+          { q: "AI4S 当前更接近哪种状态？", options: ["一套全球统一的固定范式", "多条路线叠加，按问题选择", "只有通用聊天模型"], answer: "b", msg: "正确。专用模型、科学计算代理、agent 解题、造工具和闭环实验是并行路线。" },
+          { q: "论文里最稳妥的做法是？", options: ["主动列举全部缺点", "围绕成立的优势，把主张缩到证据支持的范围", "把所有指标都设为比赛项目"], answer: "b", msg: "正确。证据与主张一致，比比较项目数量更重要。" },
+          { q: "系统论文 thesis 公式是？", options: ["X is better for Y in Z", "More data, more parameters", "Novel, efficient, robust"], answer: "a", msg: "正确。X 是系统，Y 是应用，Z 是目标环境。" }
+        ]
+      },
+      en: {
+        title: "AI for Science Research Workbench",
+        brandTitle: "Workbench", brandSubtitle: "Scientific computing and writing",
+        navHeading: "Workbench contents",
+        langLabel: "中", themeLabel: "☾",
+        mindLabel: "Mind map", xmindLabel: "Open XMind", csLabel: "CS guide", introLabel: "Primer", printLabel: "Save PDF",
+        heroKicker: "English edition of the three Chinese guides",
+        heroHeadline: "Turn fast associations<br>into checkable research routes",
+        heroCopy: "You know computing and AI. The science side was learned in pieces. This English edition puts scientific computing, AI4S routes, HYFF-style modeling, paper writing, and submission on one reasoning chain.",
+        readerTitle: "What this workbench does",
+        readerCopy: "It keeps cross-domain associations, while adding prerequisites, physical quantities, validation, claim boundaries, and a reusable exit for every idea.",
+        startLabel: "Start with the logic harness", hyffJump: "See the HYFF example",
+        boardTitle: "Five gates for one idea",
+        boardNodes: ["Divergence: allow distant links", "Premises: object, units, constraints", "Reasoning: observation → hypothesis → prediction", "Validation: experiment, simulation, review", "Exit: tool, paper, or stop"],
+        boardCaption: "Association finds connections. The chain lets someone else check them. Separating the two reduces fatigue.",
+        sideNoteTitle: "How to use it", sideNoteText: "Read the logic harness, choose one AI4S route, then turn an idea into a testable template.",
+        mindTitle: "Mind map", mindLabel: "Click a node to jump to its section", mindCaption: "The map follows the research flow. The companion .xmind file can be expanded in a mind map editor.",
+        mindCenter: "AI4S computing",
+        mindNodes: [
+          { label: "Reader & logic", href: "#logic", color: "var(--red)" },
+          { label: "Paradigm map", href: "#paradigm", color: "var(--orange)" },
+          { label: "HYFF & computing", href: "#hyff", color: "var(--yellow)" },
+          { label: "Hyra workflow", href: "#hyra", color: "var(--green)" },
+          { label: "Ideation", href: "#ideation", color: "var(--cyan)" },
+          { label: "Systems & story", href: "#systems", color: "var(--blue)" },
+          { label: "Expression", href: "#expression", color: "var(--purple)" },
+          { label: "Open-book study", href: "#study", color: "var(--pink)" }
+        ],
+        footerTitle: "Write one reasoning chain clearly, then expand the map.",
+        footerCopy: "There is no fixed AI4S paradigm. Pick a route that fits the problem, then leave behind a tool, an evidence trail, and a template for the next round.",
+        footerCsLabel: "Jump to general experiment rules",
+        copyLabel: "Copy template", copied: "Copied", ideaToolTitle: "Idea straightener", ideaToolCopy: "Split the steps your mind jumped over. Decide whether to invest only after the chain is visible.",
+        ideaFields: ["Raw idea", "Observation or known fact", "Hypothesis", "Testable prediction", "Minimal validation", "Current claim boundary"], ideaButton: "Build reasoning chain", ideaEmpty: "Fill in at least the raw idea.", ideaOutputTitle: "Structured reasoning chain",
+        quizTitle: "Five-question stress test", quizCopyWrong: "Think again: which reasoning step was skipped?",
+        sourcesTitle: "Source boundary", sources: [
+          "The descriptions of HYFF, Overall/Mission/Worker, Books, Review Worker, and reusable skills come from Tencent Hunyuan's 2 November 2026 release.",
+          "Scale, speed, and simulation numbers are official reported results. Check public repositories and technical reports for independent replication.",
+          "These mechanisms are used here to organize your own research notes. They are not a description of internal implementation, and they do not verify model performance."
+        ],
+        sections: [
+          { id: "logic", num: "01", color: "var(--red)", kicker: "Station 1 · Logic harness", title: "Keep the leap, restore the missing steps", lead: "Cross-frontier work needs association. Fatigue comes when an association jumps straight to a conclusion, an experiment, a venue, and the next paper. Use two tempos: connect distant concepts during divergence, then answer one question at a time during convergence.", blocks: [
+            { type: "cards", items: [
+              ["Divergence", "Record only the connection: which model, operator, or systems paper this physical system reminds you of. Do not judge value yet."],
+              ["Premise gate", "Add object, units, conserved quantities, boundary conditions, ground truth, and evaluation constraints. Park the idea until these exist."],
+              ["Convergence", "Write observation, hypothesis, prediction, experiment, and conclusion in order. Each step answers only its own question."]
+            ]},
+            { type: "steps", items: [
+              ["1", "Write one raw idea without polishing it."],
+              ["2", "Mark skipped links: premises, mechanism, evidence, comparator, scope."],
+              ["3", "Turn missing links into facts to check or experiments to run. Do not promote them to conclusions."],
+              ["4", "Give the idea one exit: reusable tool, paper claim, parking lot, or explicit stop."]
+            ]},
+            { type: "template", label: "Reasoning chain", code: "Observation: [checkable phenomenon or literature result]\nHypothesis: [one falsifiable explanation]\nPrediction: If true, under [condition] we should observe [result]\nValidation: [minimal experiment / simulation / proof]\nConclusion: [what holds, within which scope]\nExit: [tool / paper / parking lot / stop]" },
+            { type: "note", text: "Answer a question only after its premises are settled. Park the rest until the object, units, and data are clear." },
+            { type: "links", items: [["General guide · core claim", "计算机科学学术论文写作与投稿指南.html#chapter-0"], ["Primer · problem translation", "AI-for-Science-科研写作入门.html#lesson-2"]] }
+          ]},
+          { id: "paradigm", num: "02", color: "var(--orange)", kicker: "Station 2 · Paradigm map", title: "AI4S has no single fixed paradigm; learn to choose a route", lead: "Public material shows several routes accumulating: special-purpose scientific models, general agents solving clearly scored problems, agents building reusable tools, surrogates for scientific computing, and closed experimental loops. A switchable route map fits current practice better than one fixed definition.", blocks: [
+            { type: "table", head: ["Route", "Object", "Main artifact", "Question for the paper"], rows: [
+              ["Special-purpose model", "One clearly defined scientific task", "Predictive or generative model", "Which class of objects becomes tractable?"],
+              ["Scientific computing surrogate", "Expensive simulation / PDE / force field", "Accuracy-speed-stability trade-off", "Are error, conservation, and extrapolation clear?"],
+              ["General agent problem solving", "A problem with a clear score", "Answer or proof", "What does one success leave for the next project?"],
+              ["Tool building", "Scientific models, workflows, verifiers", "Reusable model / skill / pipeline", "How many downstream tasks call it?"],
+              ["Closed loop", "An executable experimental space", "Model-experiment-new-data cycle", "Where are budget, stopping rule, and independent review?"]
+            ]},
+            { type: "cards", items: [
+              ["Problem selects route", "Check score clarity, data sufficiency, physical constraints, and experiment feedback."],
+              ["Route selects evidence", "Surrogates need an accuracy-cost frontier; tools need downstream reuse; loops need same-budget baselines."],
+              ["Evidence selects expression", "Title, abstract, Figure 1, and experiment structure follow the metric this route actually wins."]
+            ]},
+            { type: "warning", text: "Using an agent or a foundation model is not a paradigm contribution. State which class of scientific tasks gains lower cost, better accuracy, stronger verification, or wider reuse." },
+            { type: "template", label: "Route selection card", code: "Scientific object: [object / scale]\nCurrent bottleneck: [data / simulation / search / validation]\nClear score: [yes / no + criterion]\nPhysical constraints: [conservation, symmetry, units, boundary]\nThis round's artifact: [answer / surrogate / tool / workflow / skill]\nDownstream reuse: [which tasks call it again]" },
+            { type: "links", items: [["General guide · venue matching", "计算机科学学术论文写作与投稿指南.html#chapter-5"], ["Primer · roles of AI", "AI-for-Science-科研写作入门.html#lesson-1"]] }
+          ]},
+          { id: "hyff", num: "03", color: "var(--yellow)", kicker: "Station 3 · The HYFF idea", title: "Learn scientific computing from a force field: define physical quantities first", lead: "Tencent Hunyuan officially describes HYFF as an atomistic foundation model for molecular simulation. It takes atom types and coordinates as input, predicts system energy and per-atom forces, and acts as a machine-learning force field for molecular dynamics. That definition already supplies the spine of a scientific computing paper.", blocks: [
+            { type: "steps", items: [
+              ["1", "Scientific object: atom types, 3D coordinates, system size, charged and open-shell states."],
+              ["2", "Physical outputs: energy E and per-atom force F. Force relates to the energy gradient; signs and units must agree."],
+              ["3", "Ground truth: large-scale quantum chemistry data. Record level of theory, configuration sampling, and error."],
+              ["4", "Model prior: element-specific subnetworks. Explain how this design controls compute cost."],
+              ["5", "Evaluation: energy error, force error, single-step MD time, and the accuracy-speed Pareto frontier."],
+              ["6", "Downstream validation: stable large-scale trajectories, meaningful physical events, or reaction processes."]
+            ]},
+            { type: "note", text: "The official report lists HYFF sizes from 2.3M to 1.2B parameters, coverage of 83 elements, and comparison with 16 public models. A roughly 60k-atom aquaporin system simulated for 100 ns and bond breaking/forming in a 46k-atom enzyme system are official downstream demonstrations. Learn the evidence structure here; verify numbers against technical reports and independent replication." },
+            { type: "table", head: ["Layer", "Scientific computing concept", "What to write"], rows: [
+              ["Physics", "Potential surface, force, conservation, boundary conditions", "Output variables, units, physical consistency"],
+              ["Numerics", "Discretization, timestep, stability, error accumulation", "Simulation protocol, failures, duration, scale"],
+              ["Data", "Quantum chemistry labels, configuration coverage, splits", "Source, deduplication, extrapolation conditions"],
+              ["Model", "Equivariance/invariance, element-conditioned subnetworks", "Inductive bias and compute cost"],
+              ["Validation", "Error-speed frontier, long trajectories, physical events", "Main results, ablations, scope"]
+            ]},
+            { type: "template", label: "One-sentence scientific computing claim", code: "For [scientific system] under [conditions], [model] maps [physical inputs] to [physical outputs] with [accuracy/cost profile], enabling [downstream simulation or decision] within [validated scope]." },
+            { type: "links", items: [["Official release · HYFF section", "https://mp.weixin.qq.com/s?__biz=MzkwODU2OTQyNQ==&mid=2247498763&idx=1&sn=279f8fb4e43a987fdc0aa2af0b0f7958"], ["General guide · experiments", "计算机科学学术论文写作与投稿指南.html#chapter-3"]] }
+          ]},
+          { id: "hyra", num: "04", color: "var(--green)", kicker: "Station 4 · Hyra-inspired workflow", title: "Leave one exploration as a tool for the next one", lead: "Hyra 2.0 public material shifts emphasis from solving one problem to upgrading tools. For an individual researcher, this becomes a paper workflow: objective layer, problem layer, execution layer, independent review, layered memory, and reusable skills.", blocks: [
+            { type: "cards", items: [
+              ["Overall: objective and budget", "Each week, set one main question, one compute/time budget, and one stopping condition."],
+              ["Mission: long-lived question", "Maintain hypotheses, excluded routes, current claim scope, and next validation. Do not rely on chat history."],
+              ["Worker: execution and evidence", "Keep code revision, config, raw logs, failure reasons, and figure scripts for every run."]
+            ]},
+            { type: "steps", items: [
+              ["1", "Research Board: record ideas, evidence, and decisions. Leave unverified inspiration out."],
+              ["2", "Layered memory: separate current observations, verified results, and human conventions."],
+              ["3", "Review Worker: recheck the original question and evidence in a fresh context."],
+              ["4", "Books: store only transferable methods, with rationale, scope, and raw evidence."],
+              ["5", "Skill: turn repeated debugging, verification, and plotting into reusable templates."]
+            ]},
+            { type: "note", text: "Associations can keep arriving. Only material that passes review and leaves a reusable exit enters next week's main line." },
+            { type: "template", label: "Personal research board", code: "Main question: [one line]\nBudget: [time / compute / experiments]\nCurrent hypothesis: [falsifiable statement]\nExcluded routes: [route + evidence]\nEvidence this round: [code revision, log, figure]\nIndependent review: [what was rechecked]\nReusable skill: [method + condition + artifact]\nNext week's single action: [one action]" },
+            { type: "links", items: [["Official release · Harness and Books", "https://mp.weixin.qq.com/s?__biz=MzkwODU2OTQyNQ==&mid=2247498763&idx=1&sn=279f8fb4e43a987fdc0aa2af0b0f7958"], ["General guide · reproducibility", "计算机科学学术论文写作与投稿指南.html#chapter-3"]] }
+          ]},
+          { id: "ideation", num: "05", color: "var(--cyan)", kicker: "Station 5 · Ideation", title: "Give associations a question, and questions a test", lead: "Generate candidates first. Then filter them by a real problem, clear two-sentence expression, a simple baseline, a beneficiary, and a two-week pilot.", blocks: [
+            { type: "table", head: ["Move", "What it does to jumpy thought", "Concrete prompt"], rows: [
+              ["Problem-first / solution-first", "Identify whether the start is pain or capability", "Who needs this, and where does the existing route stall?"],
+              ["Tension hunting", "Turn conflicting goals into a question", "Which accuracy-cost or generality-specialization trade-off is assumed?"],
+              ["Abstraction ladder", "Move a point idea up, down, or sideways", "Up gives a framework, down gives an extreme case, sideways gives an adjacent field."],
+              ["Constraint manipulation", "Separate hard, soft, and hidden assumptions", "Which convention can be removed, and how does the problem change?"],
+              ["Structural analogy", "Transfer mechanisms, not surface words", "Can the source field's testable prediction be carried over?"],
+              ["Simplicity test", "Resist complexity worship", "Can a well-tuned simple baseline match it?"],
+              ["Boundary probing", "Find where a method breaks", "Check OOD inputs, scale, temporal drift, and composition."]
+            ]},
+            { type: "template", label: "Two-sentence test", code: "[Domain] remains limited by [bottleneck] under [condition] because [checkable reason].\nWe use [mechanism] to map [input] to [verifiable output], improving [decision metric] for [scientific decision]." },
+            { type: "note", text: "Generate 10 candidates first, then filter by genuine problem, two-sentence clarity, a simple baseline, a clear beneficiary, and a two-week pilot. Keep rejected candidates; they may recombine with new constraints later." },
+            { type: "links", items: [["General guide · literature review", "计算机科学学术论文写作与投稿指南.html#chapter-2"], ["Primer · problem translation", "AI-for-Science-科研写作入门.html#lesson-2"]] }
+          ]},
+          { id: "systems", num: "06", color: "var(--blue)", kicker: "Station 6 · Systems and story", title: "AI4S systems paper: X is better for Y in Z", lead: "If your result is a model plus a workflow, state the target environment and application first. Design, implementation, end-to-end comparison, microbenchmarks, and scalability each answer one question.", blocks: [
+            { type: "steps", items: [
+              ["1", "Write the thesis: X is better for Y in Z. X is the system, Y the scientific task, Z the hardware, data scale, or experimental setting."],
+              ["2", "Map Introduction gaps G1, G2, G3 to Design answers A1, A2, A3."],
+              ["3", "For each design choice, write alternatives and trade-offs. Implementation describes what was actually built."],
+              ["4", "Evaluation uses end-to-end comparison, microbenchmarks or ablations, and scalability to support the thesis."],
+              ["5", "State each conclusion three times: hypothesis at section opening, result in text, evidence in the figure caption."]
+            ]},
+            { type: "warning", text: "Write around the strength that holds. Narrow claims to what the evidence supports. Do not make a losing metric the main contest, and do not narrate the project as a lab log." },
+            { type: "table", head: ["Section", "AI4S tool paper question", "Common omission"], rows: [
+              ["Introduction", "Scientific task, environment, gaps, thesis", "Model novelty with no target workload"],
+              ["Background", "Domain terms, real observations, constraints", "Guessed production costs"],
+              ["Design", "Architecture, data flow, alternatives", "Module list without rationale"],
+              ["Implementation", "Code size, integration, engineering decisions", "Unbuilt features described as deployed"],
+              ["Evaluation", "End-to-end, microbenchmarks, scale, boundaries", "Mean metric with no runtime or resource cost"]
+            ]},
+            { type: "links", items: [["General guide · Method and Experiment", "计算机科学学术论文写作与投稿指南.html#chapter-1"], ["General guide · reviewer view", "计算机科学学术论文写作与投稿指南.html#chapter-5"]] }
+          ]},
+          { id: "expression", num: "07", color: "var(--purple)", kicker: "Station 7 · Expression", title: "Write directly in both languages: claim, evidence, boundary", lead: "Cut empty setup lines and do not rush to list weaknesses. Give each paragraph one job.", blocks: [
+            { type: "before-after", bad: "随着人工智能的不断发展，AI for Science 已经成为至关重要的研究方向。本文进行了初步探索，效果仍有不足，但也为后续研究提供了一定的参考。", good: "本文研究 [具体科学对象] 在 [条件] 下的 [瓶颈]。我们构建 [工具/模型]，在 [相同预算] 下把 [决策指标] 从 [基线] 改善到 [结果]。结论限定于 [已验证范围]。", badLabel: "改写前", goodLabel: "改写后" },
+            { type: "before-after", bad: "Unfortunately, our method only achieves limited improvement and still lags behind the classical solver on several cases.", good: "Under [target workload], our method reduces [cost metric] from [A] to [B] while keeping [accuracy constraint]. The classical solver remains the preferred choice for [condition outside our scope].", badLabel: "Before", goodLabel: "After" },
+            { type: "table", head: ["Purpose", "Chinese pattern", "English pattern"], rows: [
+              ["Gap", "已有方法在 [条件] 下受限于 [具体原因]。", "Prior methods are limited by [specific cause] under [condition]."],
+              ["Insight", "我们利用 [机制] 把 [输入] 转为 [可验证输出]。", "We use [mechanism] to map [input] to [verifiable output]."],
+              ["Result", "在 [相同预算] 下，[指标] 从 [A] 变为 [B]。", "Under the same [budget], [metric] changes from [A] to [B]."],
+              ["Boundary", "结论适用于 [范围]；[未测条件] 仍需验证。", "The claim holds for [scope]; [untested condition] requires validation."]
+            ]},
+            { type: "note", text: "Cut empty Chinese phrases such as 赋能, 深入探讨, and 至关重要. Cut content-free English words such as actually, crucial, robust, and highlight. Keep technical terms and real qualifiers." },
+            { type: "links", items: [["General guide · academic English", "计算机科学学术论文写作与投稿指南.html#chapter-4"], ["General guide · Rebuttal", "计算机科学学术论文写作与投稿指南.html#chapter-6"]] }
+          ]},
+          { id: "paper", num: "08", color: "var(--pink)", kicker: "Station 8 · Paper and submission", title: "From results to paper: one question per section", lead: "Paper writing gets hard when the problem, evidence, and scope are still mixed together. Give each section one question to answer.", blocks: [
+            { type: "table", head: ["Section", "Question", "Check"], rows: [
+              ["Title / Abstract", "What was studied, built, and shown?", "Remove adjectives and scope claims the evidence does not support."],
+              ["Introduction", "Why does the problem matter, where do prior methods stall, and what is new?", "Can a stranger restate problem, gap, method, and evidence?"],
+              ["Related Work", "How does the closest work differ?", "Group by method or assumption. Do not list papers one by one."],
+              ["Method", "What are inputs, outputs, assumptions, key steps, and reproduction details?", "Do symbols, units, versions, and data splits agree?"],
+              ["Experiment", "Which claim does each experiment test?", "Are main results, ablations, uncertainty, and failure cases present?"],
+              ["Limitations / Conclusion", "Where does the claim stop, and what should readers remember?", "Is the conclusion narrower than the evidence?"]
+            ]},
+            { type: "steps", items: [
+              ["1", "Find literature first. Save queries, screening rules, and an evidence table. Check every citation against the source."],
+              ["2", "Choose a venue. Check the current CFP, page limit, anonymity rules, supplementary material, and AI-use policy."],
+              ["3", "Run a mock review. AI reviewers check baselines and leakage. Domain reviewers check data and experimental conditions."],
+              ["4", "Sort reviews into technical errors, missing evidence, unclear writing, and formatting."],
+              ["5", "In the rebuttal, answer directly, give evidence, and name the revision location. Do not make the reviewer's case for them."]
+            ]},
+            { type: "template", label: "One-page paper spine", code: "Problem: [specific scientific task + condition]\nGap: [where prior methods stall]\nMethod: [model / tool / workflow]\nEvidence: [main result + ablation + validation]\nBoundary: [where the claim holds]\nSubmission: [target venue + current-year rules]" },
+            { type: "links", items: [["Chinese guide · paper structure", "计算机科学学术论文写作与投稿指南.html?zh=1#chapter-1"], ["Chinese guide · submission and rebuttal", "计算机科学学术论文写作与投稿指南.html?zh=1#chapter-5"], ["Chinese primer · terms and templates", "AI-for-Science-科研写作入门.html?zh=1#templates"]] }
+          ]},
+          { id: "study", num: "09", color: "var(--pink)", kicker: "Station 8 · Open-book study", title: "Four weeks to build the base, without reading everything", lead: "Scientific computing builds habits around physical quantities and numerical checks. AI4S builds route selection and evidence chains. Writing makes the reasoning steps visible. Each week leaves one concrete artifact.", blocks: [
+            { type: "table", head: ["Week", "Read", "Produce", "Acceptance question"], rows: [
+              ["1", "PDE, boundary conditions, discretization, stability, conservation, error", "One object-variable-unit-boundary table", "Can I detect when a model violates conservation?"],
+              ["2", "Surrogates, neural operators, ML force fields, active learning", "One accuracy-speed-cost table", "Which metric maps to the real scientific decision?"],
+              ["3", "Ground truth, grouped splits, leakage, ablations, uncertainty", "One claim-evidence matrix", "Does every contribution have direct evidence?"],
+              ["4", "Systems structure, active narrative, Rebuttal", "A one-page abstract and introduction", "Can a stranger restate thesis and boundary?"]
+            ]},
+            { type: "template", label: "Open-book note format", code: "Source: [paper / chapter / official report]\nScientific object: [object]\nPhysical quantities: [variables, units, invariants]\nMethod assumptions: [assumptions]\nEvidence: [data, baseline, metric, validation]\nReusable now: [tool / check / template]\nStill unclear: [specific question]" },
+            { type: "links", items: [["General guide · master checklist", "计算机科学学术论文写作与投稿指南.html#appendix-a"], ["Primer · seven-day plan", "AI-for-Science-科研写作入门.html#study-plan"]] }
+          ]}
+        ],
+        quiz: [
+          { q: "What are HYFF's inputs and outputs?", options: ["Text prompts and paper abstracts", "Atom types and coordinates → energy and per-atom forces", "Image labels → class probabilities"], answer: "b", msg: "Correct. It is a machine-learning force field for molecular dynamics." },
+          { q: "What should happen first when a jumpy idea appears?", options: ["Pick a submission venue", "Write the raw idea and mark skipped premises", "Train the largest model"], answer: "b", msg: "Correct. Make hidden premises visible before choosing validation." },
+          { q: "Which state best describes current AI4S?", options: ["One fixed global paradigm", "Several accumulating routes selected by problem", "Only general chat models"], answer: "b", msg: "Correct. Specialized models, surrogates, agent problem solving, tool building, and closed loops coexist." },
+          { q: "What is the safest active-narrative move?", options: ["List every weakness up front", "Organize around a real strength and narrow claims to evidence", "Make every metric a contest"], answer: "b", msg: "Correct. Claim-evidence alignment matters more than the number of comparisons." },
+          { q: "What is the systems-paper thesis formula?", options: ["X is better for Y in Z", "More data, more parameters", "Novel, efficient, robust"], answer: "a", msg: "Correct. X is the system, Y the application, Z the target environment." }
+        ]
+      }
+    };
+
+    const $ = selector => document.querySelector(selector);
+    const escapeHTML = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const store = {
+      get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
+      set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+    };
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "en" ? "en" : params.get("lang") === "zh" ? "zh" : store.get("site-lang") || "zh";
+    let theme = params.get("theme") === "dark" ? "dark" : store.get("site-theme") || "light";
+    store.set("site-lang", lang);
+    store.set("site-theme", theme);
+    let activePage = PAGES[lang];
+
+    function renderBlock(block) {
+      if (block.type === "cards") {
+        return `<div class="cards">${block.items.map(([title, copy]) => `<div class="card"><strong>${escapeHTML(title)}</strong><p>${escapeHTML(copy)}</p></div>`).join("")}</div>`;
+      }
+      if (block.type === "steps") {
+        return `<div class="steps">${block.items.map(([n, title, copy]) => `<div class="step"><b>${escapeHTML(n)}</b><div><strong>${escapeHTML(title)}</strong>${copy ? `<p>${escapeHTML(copy)}</p>` : ""}</div></div>`).join("")}</div>`;
+      }
+      if (block.type === "table") {
+        return `<div class="table-wrap"><table><thead><tr>${block.head.map(h => `<th>${escapeHTML(h)}</th>`).join("")}</tr></thead><tbody>${block.rows.map(row => `<tr>${row.map(cell => `<td>${escapeHTML(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      if (block.type === "note" || block.type === "warning") {
+        return `<div class="${block.type}">${escapeHTML(block.text)}</div>`;
+      }
+      if (block.type === "template") {
+        return `<div class="template-card"><div class="code-block"><span class="code-label">${escapeHTML(block.label)}</span><button class="copy-code" type="button">${escapeHTML(activePage.copyLabel)}</button><pre><code>${escapeHTML(block.code)}</code></pre></div></div>`;
+      }
+      if (block.type === "links") {
+        return `<div class="jump-row">${block.items.map(([label, href]) => `<a class="jump-link" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noreferrer"' : ""}>${escapeHTML(label)}</a>`).join("")}</div>`;
+      }
+      if (block.type === "before-after") {
+        return `<div class="before-after"><div class="ba bad"><strong>${escapeHTML(block.badLabel)}</strong><p>${escapeHTML(block.bad)}</p></div><div class="ba good"><strong>${escapeHTML(block.goodLabel)}</strong><p>${escapeHTML(block.good)}</p></div></div>`;
+      }
+      return "";
+    }
+
+    function renderMindMap() {
+      const nodes = activePage.mindNodes;
+      const positions = [[55, 48], [455, 48], [800, 48], [55, 235], [800, 235], [55, 420], [455, 420], [800, 420]];
+      const lines = positions.map(([x, y]) => `<path class="mm-line" d="M 490 285 C 490 ${y + 38}, ${x + 135} ${y + 38}, ${x + 135} ${y + 38}"/>`).join("");
+      const center = `<g class="mm-node mm-center"><rect x="345" y="238" width="290" height="92" rx="16"/><text x="490" y="291" text-anchor="middle">${escapeHTML(activePage.mindCenter)}</text></g>`;
+      const leaves = nodes.map((node, i) => {
+        const [x, y] = positions[i];
+        return `<a class="mm-link" href="${node.href}"><g class="mm-node"><rect x="${x}" y="${y}" width="270" height="78" fill="${node.color}" rx="12"/><text x="${x + 135}" y="${y + 46}" text-anchor="middle">${escapeHTML(node.label)}</text></g></a>`;
+      }).join("");
+      return `<section class="section" id="mindmap" style="--accent:var(--yellow)"><header class="section-header"><div class="section-number">◇</div><div class="section-heading"><p>${escapeHTML(activePage.mindLabel)}</p><h2>${escapeHTML(activePage.mindTitle)}</h2></div></header><div class="mindmap-panel"><svg viewBox="0 0 1080 540" role="img" aria-label="${escapeHTML(activePage.mindTitle)}">${lines}${center}${leaves}</svg><p class="mm-caption">${escapeHTML(activePage.mindCaption)}</p></div><div class="jump-row"><a class="jump-link" href="AI-for-Science-研究思维导图.xmind">${lang === "zh" ? "打开 .xmind 文件" : "Open the .xmind file"}</a></div></section>`;
+    }
+
+    function renderIdeaTool() {
+      return `<div class="idea-tool"><h3>${escapeHTML(activePage.ideaToolTitle)}</h3><p>${escapeHTML(activePage.ideaToolCopy)}</p>${activePage.ideaFields.map((field, i) => `<label for="idea-${i}">${escapeHTML(field)}</label><textarea id="idea-${i}" rows="2"></textarea>`).join("")}<button class="btn" id="idea-button" type="button">${escapeHTML(activePage.ideaButton)}</button><pre class="idea-output" id="idea-output" hidden></pre></div>`;
+    }
+
+    function renderQuiz() {
+      return `<h3>${escapeHTML(activePage.quizTitle)}</h3>${activePage.quiz.map((item, i) => `<div class="quiz-item" data-answer="${item.answer}" data-message="${escapeHTML(item.msg)}"><fieldset><legend>${i + 1}. ${escapeHTML(item.q)}</legend>${item.options.map((option, j) => `<label><input type="radio" name="q${i}" value="${["a","b","c"][j]}"> ${escapeHTML(option)}</label>`).join("")}</fieldset><p class="quiz-feedback" hidden></p></div>`).join("")}`;
+    }
+
+    function renderSources() {
+      return `<section class="section" id="sources" style="--accent:var(--blue)"><header class="section-header"><div class="section-number">SRC</div><div class="section-heading"><p>${lang === "zh" ? "公开资料与转写边界" : "Source notes"}</p><h2>${escapeHTML(activePage.sourcesTitle)}</h2></div></header><ul class="sources">${activePage.sources.map(s => `<li>${escapeHTML(s)}</li>`).join("")}</ul><div class="jump-row"><a class="jump-link" href="https://hunyuan.tencent.com/research/hyra2" target="_blank" rel="noreferrer">${lang === "zh" ? "腾讯混元 Hyra 2.0 研究页" : "Tencent Hunyuan Hyra 2.0 page"}</a><a class="jump-link" href="https://github.com/Tencent-Hunyuan/hyra-results/" target="_blank" rel="noreferrer">Hyra-results</a></div></section>`;
+    }
+
+    function render() {
+      activePage = PAGES[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.documentElement.dataset.theme = theme;
+      document.title = activePage.title;
+      $("#brand-title").textContent = activePage.brandTitle;
+      $("#brand-subtitle").textContent = activePage.brandSubtitle;
+      $("#nav-heading").textContent = activePage.navHeading;
+      $("#lang-label").textContent = activePage.langLabel;
+      $("#theme-icon").textContent = theme === "dark" ? "☀" : "☾";
+      $("#theme-button").setAttribute("aria-pressed", String(theme === "dark"));
+      $("#hero-kicker").textContent = activePage.heroKicker;
+      $("#hero-headline").innerHTML = activePage.heroHeadline;
+      $("#hero-copy").textContent = activePage.heroCopy;
+      $("#reader-title").textContent = activePage.readerTitle;
+      $("#reader-copy").textContent = activePage.readerCopy;
+      $("#start-label").textContent = activePage.startLabel;
+      $("#hyff-jump").textContent = activePage.hyffJump;
+      $("#board-title").textContent = activePage.boardTitle;
+      $("#logic-row").innerHTML = activePage.boardNodes.map(n => `<div class="logic-node">${escapeHTML(n)}</div>`).join("");
+      $("#logic-caption").textContent = activePage.boardCaption;
+      $("#side-note-title").textContent = activePage.sideNoteTitle;
+      $("#side-note-text").textContent = activePage.sideNoteText;
+      $("#footer-title").textContent = activePage.footerTitle;
+      $("#footer-copy").textContent = activePage.footerCopy;
+      $("#footer-cs-label").textContent = activePage.footerCsLabel;
+      const zhReturn = store.get("site-return");
+      $("#footer-cs-link").href = "index.html?zh=1";
+      $("#chapter-nav").innerHTML = `<p class="nav-group-title">${lang === "en" ? "Stations · 9" : "学习站 · 9 站"}</p>` + activePage.sections.map((section, i) => `<a class="nav-link${i === 0 ? " active" : ""}" href="#${section.id}" style="--nav-color:${section.color}"><span class="nav-num">${section.num}</span><span>${escapeHTML(section.title)}</span></a>`).join("") + `<p class="nav-group-title">${lang === "en" ? "Tools" : "工具"}</p><a class="nav-link" href="#mindmap" style="--nav-color:var(--yellow)"><span class="nav-num">◇</span><span>${escapeHTML(activePage.mindTitle)}</span></a><a class="nav-link" href="#sources" style="--nav-color:var(--blue)"><span class="nav-num">SRC</span><span>${escapeHTML(activePage.sourcesTitle)}</span></a>`;
+      $("#content").innerHTML = activePage.sections.map((section, index) => `<section class="section" id="${section.id}" style="--accent:${section.color}"><header class="section-header"><div class="section-number">${section.num}</div><div class="section-heading"><p>${escapeHTML(section.kicker)}</p><h2>${escapeHTML(section.title)}</h2></div></header><p class="lead">${escapeHTML(section.lead)}</p>${section.blocks.map(renderBlock).join("")}${index === 0 ? renderIdeaTool() : ""}${index === 7 ? renderQuiz() : ""}</section>`).join("") + renderMindMap() + renderSources();
+      bindDynamic();
+      if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }));
+    }
+
+    function bindDynamic() {
+      document.querySelectorAll(".copy-code").forEach(button => button.addEventListener("click", async () => {
+        const text = button.parentElement.querySelector("code").textContent;
+        try { await navigator.clipboard.writeText(text); } catch (_) {
+          const area = document.createElement("textarea"); area.value = text; document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove();
+        }
+        button.textContent = activePage.copied; showToast(activePage.copied); setTimeout(() => { button.textContent = activePage.copyLabel; }, 1500);
+      }));
+      const ideaButton = $("#idea-button");
+      if (ideaButton) ideaButton.addEventListener("click", () => {
+        const values = [...document.querySelectorAll(".idea-tool textarea")].map(t => t.value.trim());
+        const output = $("#idea-output");
+        if (!values[0]) { output.hidden = false; output.textContent = activePage.ideaEmpty; return; }
+        const labels = activePage.ideaFields;
+        output.hidden = false;
+        output.textContent = `${activePage.ideaOutputTitle}\n\n` + labels.map((label, i) => `${label}: ${values[i] || "[待补 / to fill]"}`).join("\n");
+      });
+      document.querySelectorAll(".quiz-item").forEach(item => item.addEventListener("change", event => {
+        const feedback = item.querySelector(".quiz-feedback");
+        const correct = event.target.value === item.dataset.answer;
+        feedback.hidden = false;
+        feedback.className = `quiz-feedback ${correct ? "correct" : "wrong"}`;
+        feedback.textContent = correct ? item.dataset.message : activePage.quizCopyWrong;
+      }));
+      const sections = [...document.querySelectorAll(".section")];
+      const navLinks = [...document.querySelectorAll(".nav-link")];
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) navLinks.forEach(link => link.classList.toggle("active", link.getAttribute("href") === `#${visible[0].target.id}`));
+      }, { rootMargin: "-12% 0px -68%", threshold: [0, .1, .25] });
+      sections.forEach(section => observer.observe(section));
+      navLinks.forEach(link => link.addEventListener("click", closeNav));
+    }
+
+    const toast = $("#toast"); let toastTimer;
+    function showToast(message) { toast.textContent = message; toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 1600); }
+    function closeNav() { document.body.classList.remove("nav-open"); $("#menu-button").setAttribute("aria-expanded", "false"); }
+    $("#lang-button").addEventListener("click", () => {
+      if (lang === "en") {
+        store.set("site-lang", "zh");
+        const back = store.get("site-return") || new URL("index.html?zh=1", location.href).href;
+        location.href = back;
+        return;
+      }
+      lang = "en"; store.set("site-lang", lang);
+      const url = new URL(location.href); url.searchParams.set("lang", "en"); history.replaceState(null, "", url);
+      const y = window.scrollY; render(); window.scrollTo(0, y); showToast("English");
+    });
+    $("#theme-button").addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; store.set("site-theme", theme); render(); });
+    $("#menu-button").addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); $("#menu-button").setAttribute("aria-expanded", String(open)); });
+    $("#nav-overlay").addEventListener("click", closeNav);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); });
+    const progress = $("#reading-progress"), backTop = $("#back-top");
+    function updateScroll() { const max = document.documentElement.scrollHeight - innerHeight; progress.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`; backTop.hidden = scrollY < 700; }
+    addEventListener("scroll", updateScroll, { passive: true }); updateScroll();
+    backTop.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+    if (location.protocol === "file:") document.querySelectorAll("a[href$='.html'], a[href*='.html#']").forEach(a => { if (!a.getAttribute("href").startsWith("http")) a.href = new URL(a.getAttribute("href"), location.href).href; });
+    render();
+  </script>
+<script id="local-file-links">
+(() => {
+  if (location.protocol !== "file:") return;
+  document.querySelectorAll("a[href]").forEach(link => {
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#") || href.startsWith("http") || href.startsWith("mailto:")) return;
+    link.href = new URL(href, location.href).href;
+  });
+})();
+</script>
+<script id="share-links">
+(function () {
+  if (location.protocol === "file:") return;
+  var code = new URLSearchParams(location.search).get("sharecode");
+  if (!code) return;
+  function withCode(attr, el) {
+    var v = el.getAttribute(attr);
+    if (!v || v.charAt(0) === "#" || /^(https?:|mailto:|data:)/.test(v)) return;
+    try {
+      var u = new URL(v, location.href);
+      if (u.origin !== location.origin) return;
+      if (!u.searchParams.has("sharecode")) u.searchParams.set("sharecode", code);
+      el.setAttribute(attr, u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function fixAll() {
+    document.querySelectorAll("a[href]").forEach(function (a) { withCode("href", a); });
+    document.querySelectorAll("img[src], script[src], link[href]").forEach(function (el) {
+      withCode(el.tagName === "LINK" ? "href" : "src", el);
+    });
+  }
+  fixAll();
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (a) withCode("href", a);
+  }, true);
+  var timer = setInterval(fixAll, 600);
+  addEventListener("pagehide", function () { clearInterval(timer); });
+  addEventListener("hashchange", fixAll);
+})();
+</script>
+<section class="ux-next" aria-label="继续读 / Keep reading">
+  <h2>继续读 <span>Keep reading</span></h2>
+  <div class="ux-links"><a href="AI-for-Science-科研写作入门.html?zh=1" title="Primer"><strong>零基础入门</strong></a><a href="计算机科学学术论文写作与投稿指南.html?zh=1" title="Writing guide"><strong>通用论文指南</strong></a><a href="AI4S-案例拆解.html?lang=zh" title="Case walkthrough"><strong>案例拆解</strong></a></div>
+</section>
+<script id="ux-layer">
+(function () {
+  var root = document.documentElement;
+  root.classList.add("ux-ready");
+  document.querySelectorAll('img[decoding="async"]').forEach(function (img) {
+    if (img.complete) { img.classList.add("ux-loaded"); return; }
+    img.addEventListener("load", function () { img.classList.add("ux-loaded"); });
+    img.addEventListener("error", function () { img.classList.add("ux-loaded"); });
+  });
+  var targets = document.querySelectorAll("h2");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("ux-fade", "ux-in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("ux-in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  targets.forEach(function (el) { el.classList.add("ux-fade"); io.observe(el); });
+})();
+</script>
+<script id="ux-fallback">
+setTimeout(function () {
+  document.querySelectorAll(".ux-fade").forEach(function (e) { e.classList.add("ux-in"); });
+  document.querySelectorAll('img[decoding="async"]').forEach(function (i) { i.classList.add("ux-loaded"); });
+}, 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI4S 公开研究路线</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI4S 公开研究路线">
+<meta property="og:description" content="字节 Seed、腾讯混元、DeepSeek 的公开研究路线，官方结果与独立复现分开标注。">
+
+<meta name="description" content="字节 Seed、腾讯混元、DeepSeek 的公开研究路线，官方结果与独立复现分开标注。">
+<style>
+    :root {
+      --ink: #3f4150; --paper: #fbfcff; --surface: #ffffff; --soft: #f1f4fa;
+      --muted: #697086; --line: #4c4f5c; --shadow: #d9dfec;
+      --red: #ff9da5; --orange: #ffbd71; --yellow: #ffe876; --green: #74e8ca;
+      --cyan: #71ddff; --blue: #a0afff; --purple: #d5a9ff; --pink: #ff9dd2;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    html[data-theme="dark"] {
+      --ink: #f1f3f8; --paper: #10131a; --surface: #1a1f29; --soft: #242b38;
+      --muted: #aab2c4; --line: #8992a6; --shadow: #05070c;
+      --red: #a95860; --orange: #b87b3d; --yellow: #b5a349; --green: #3d8f7a;
+      --cyan: #3f8fa9; --blue: #626fb3; --purple: #8565a9; --pink: #a85d83;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; line-height: 1.75; }
+    a { color: inherit; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px 64px; }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 20px; background: var(--paper); border-bottom: 2px solid var(--line); }
+    .brand { font-weight: 800; letter-spacing: -.02em; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { min-height: 40px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; transition: transform 180ms var(--ease), box-shadow 180ms var(--ease); }
+    .btn:hover, .btn:focus-visible { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--cyan); outline: none; }
+    .btn-cyan { background: var(--cyan); }
+    .btn-green { background: var(--green); }
+    h1 { margin: 38px 0 8px; font-size: clamp(30px,5vw,48px); line-height: 1.2; letter-spacing: -.03em; }
+    .deck { margin: 0 0 28px; color: var(--muted); font-size: 17px; }
+    .panel { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--shadow); padding: 22px 24px; margin: 0 0 22px; }
+    .panel h2 { margin: 0 0 10px; font-size: 22px; }
+    .panel h3 { margin: 18px 0 6px; font-size: 17px; }
+    .panel p, .panel li { font-size: 15px; }
+    .panel ul { padding-left: 20px; }
+    .tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .r1 { background: var(--green); } .r2 { background: var(--cyan); } .r3 { background: var(--purple); }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border: 2px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--soft); }
+    .check { background: var(--yellow); padding: 2px 6px; border-radius: 6px; }
+    .src { font-size: 14px; }
+    .src li { margin-bottom: 8px; word-break: break-all; }
+    .foot { margin-top: 30px; padding-top: 18px; border-top: 2px solid var(--line); font-size: 14px; color: var(--muted); }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 14px 48px; }
+      .bar { padding: 10px 14px; }
+      .btn { min-height: 44px; }
+      .panel { padding: 16px; box-shadow: 4px 4px 0 var(--shadow); }
+      table { min-width: 620px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* ux-layer: 统一动效、排版节奏、衔接与适配 */
+:root {
+  --ux-dur-fast: 140ms; --ux-dur: 220ms; --ux-dur-slow: 360ms;
+  --ux-ease: cubic-bezier(.22, 1, .36, 1);
+  --ux-radius: 14px; --ux-radius-lg: 18px; --ux-measure: 72ch;
+  --ux-font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ux-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:where(body) { font-family: var(--ux-font); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:where(p, li) { max-width: var(--ux-measure); }
+:where(table) { font-variant-numeric: tabular-nums; }
+:where(code, pre, kbd, samp) { font-family: var(--ux-mono); }
+:where(a) { text-underline-offset: 3px; }
+:where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--cyan, #71ddff); outline-offset: 2px; border-radius: 6px; }
+:where(.btn, .card, .tile, .panel, .ux-next a) { transition: transform var(--ux-dur) var(--ux-ease), box-shadow var(--ux-dur) var(--ux-ease), background-color var(--ux-dur-fast) linear; }
+:where(img) { max-width: 100%; height: auto; }
+.ux-ready img[decoding="async"] { opacity: 0; transition: opacity var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready img[decoding="async"].ux-loaded { opacity: 1; }
+.ux-ready .ux-fade { opacity: 0; transform: translateY(10px); transition: opacity var(--ux-dur-slow) var(--ux-ease), transform var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready .ux-fade.ux-in { opacity: 1; transform: none; }
+.ux-next { max-width: 1120px; margin: 40px auto 0; padding: 20px 22px; border: 2px solid var(--line, #4c4f5c); border-radius: var(--ux-radius-lg); background: var(--surface, #ffffff); box-shadow: 6px 6px 0 var(--shadow, #d9dfec); }
+.ux-next h2 { margin: 0 0 12px; font-size: 18px; }
+.ux-next h2 span { font-weight: 400; opacity: .7; }
+.ux-next .ux-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.ux-next a { display: block; min-height: 44px; padding: 12px 14px; border: 2px solid var(--line, #4c4f5c); border-radius: 12px; text-decoration: none; background: var(--soft, #f1f4fa); color: inherit; }
+.ux-next a:hover, .ux-next a:focus-visible { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--cyan, #71ddff); }
+.ux-next a strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.ux-next a span { font-size: 13px; color: var(--muted, #697086); }
+@media (max-width: 600px) { .ux-next { margin: 28px 14px 0; padding: 16px; box-shadow: 4px 4px 0 var(--shadow, #d9dfec); } }
+@media print { .ux-next, .bar, .topbar, .site-header, #back-top, .fab, .fab-top { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :where(*) { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .ux-ready .ux-fade { opacity: 1; transform: none; }
+}
+</style>
+<style id="ux-compact">
+/* 减法：目录克制、动效克制、设置移到右上角 */
+@media (min-width: 1000px) {
+  .sidebar { width: 252px; padding: 18px 16px 28px; }
+  .nav-link { min-height: 36px; }
+  .toc-panel { width: min(300px, calc(100vw - 32px)); max-height: min(60vh, 480px); padding: 12px; }
+}
+.chapter-nav { gap: 4px; }
+.nav-link { padding: 6px 10px; grid-template-columns: 26px 1fr; gap: 8px; font-size: 13px; font-weight: 500; border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; transition: background-color 120ms linear, border-color 120ms linear; }
+.nav-link:hover, .nav-link.active, .nav-link[aria-current="true"] { background: var(--soft, #f1f4fa); transform: none; box-shadow: none; }
+.nav-link.active, .nav-link[aria-current="true"] { border-left-color: var(--ink, #2c2c2a); }
+.nav-num { width: 26px; height: 22px; background: transparent; border: 0; color: var(--muted, #697086); font-family: inherit; font-size: 11px; font-weight: 500; }
+.nav-heading { margin: 0 0 6px; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted, #697086); }
+.nav-divider { margin: 10px 0; height: 1px; opacity: .35; }
+#site-controls { top: calc(var(--header, 72px) + 10px); bottom: auto; right: 18px; }
+#site-panel { grid-template-columns: repeat(2, minmax(88px, auto)); }
+.ux-ready .ux-fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+.ux-ready img[decoding="async"] { opacity: 1 !important; transition: none !important; }
+.btn, .card, .tile, .panel, .ux-next a { transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear; }
+.btn:hover, .card:hover, .tile:hover, .ux-next a:hover { transform: none; }
+.ux-next a span { display: none; }
+</style>
+
+<style id="zone-nav">
+/* 统一分区导航：把全站结构摊开，读者不用自己找 */
+.zone-strip { max-width: 1120px; margin: 0 auto; padding: 16px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.zone-box { border: 2px solid var(--line, #4c4f5c); border-radius: 16px; background: var(--surface, #fff); padding: 12px 14px 10px; }
+.zone-box > p { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-box a { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 14px; line-height: 1.35; text-decoration: none; color: var(--ink, #2c2c2a); }
+.zone-box a:hover { background: var(--soft, #f1f4fa); }
+.zone-box a[aria-current="page"] { background: var(--soft, #f1f4fa); font-weight: 800; box-shadow: inset 3px 0 0 var(--ink, #2c2c2a); }
+.zone-side { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--line, #4c4f5c); }
+.zone-side > p { margin: 0 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-side .zgrp { margin-bottom: 12px; }
+.zone-side .zgrp > span { display: block; margin: 0 0 4px; padding: 0 10px; font-size: 12px; font-weight: 800; color: var(--ink, #2c2c2a); }
+.zone-side a { display: block; padding: 6px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.35; text-decoration: none; color: var(--muted, #697086); }
+.zone-side a:hover { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); }
+.zone-side a[aria-current="page"] { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); font-weight: 800; border-left-color: var(--ink, #2c2c2a); }
+.nav-group-title { margin: 16px 0 6px; padding: 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.nav-group-title:first-child { margin-top: 2px; }
+.zone-title { margin: 26px 0 12px; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.zone-title:first-of-type { margin-top: 6px; }
+.chapter-nav .nav-divider { display: none; }
+.hdr-tools { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 900px) { .zone-strip { grid-template-columns: 1fr; padding: 14px 14px 0; } }
+@media print { .zone-strip, .zone-side { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">AI4S · 公开研究路线</span>
+    <div class="tools">
+      <a class="btn" href="index.html" id="back">返回入口</a>
+      <button class="btn btn-cyan" id="lang-button" type="button">EN</button>
+      <button class="btn btn-green" id="theme-button" type="button" aria-pressed="false">☾</button>
+    </div>
+  </div>
+  <nav class="zone-strip" aria-label="全站分区">
+  <div class="zone-box"><p>工作台</p>
+  <a href="AI-for-Science-研究工作台.html">研究工作台</a>
+  </div>
+  <div class="zone-box"><p>学习</p>
+  <a href="AI-for-Science-科研写作入门.html">科研写作入门</a>
+  <a href="计算机科学学术论文写作与投稿指南.html">通用论文指南</a>
+  </div>
+  <div class="zone-box"><p>案例</p>
+  <a href="AI4S-细分方向与技术路线综述.html">综述全文</a>
+  <a href="AI4S-案例拆解.html">案例拆解</a>
+  <a href="AI4S-公开研究路线.html" aria-current="page">公开研究路线</a>
+  </div>
+  </nav>
+  <div class="wrap">
+    <div id="zh">
+    <h1>公开研究路线</h1>
+    <p class="deck">公开资料读书笔记。下面只记我读到的内容，写清来源与日期；结论以官方原文为准。</p>
+
+    <section class="panel">
+      <span class="tag r1">路线一 · 结构预测与设计</span>
+      <h2>字节 Seed：Protenix 与 PXDesign</h2>
+      <p>Protenix 是分子结构预测基础模型，开源可训练，覆盖蛋白、DNA、RNA、配体等复合物。PXDesign 用它筛候选，生成新的蛋白结合剂。</p>
+      <h3>官方页面写的三步</h3>
+      <ul>
+        <li>生成：PXDesign-d 用扩散模型生成靶点条件下的骨架，再用 ProteinMPNN 定序列。</li>
+        <li>预测与过滤：Protenix 预测复合物结构，按 ipTM 等置信度和结构一致性筛选，配合 AF2-IG。</li>
+        <li>湿实验选择：Foldseek 按结构相似度聚类保留多样性，簇内按 ipTM 排序，选出来做表达与 BLI 亲和力测定。</li>
+      </ul>
+      <p>官方报告：在 IL-7RA、PD-L1、VEGF-A、SC2RBD、TrkA、EGFR 等靶点上，纳摩尔级命中率 17% 到 82%（KD &lt; 1000 nM），相对强基线 2 到 6 倍提升。这是官方发布的湿实验结果，这里没有复现过。</p>
+      <p>我记下的是：ipTM 和结构一致性是筛选信号，最终结论落在湿实验上。写论文时，我自己会把结论边界放在这一步。</p>
+    </section>
+
+    <section class="panel">
+      <span class="tag r2">路线二 · 科学计算平台</span>
+      <h2>火山引擎 AI4S 平台</h2>
+      <div class="scroll"><table>
+        <tr><th>应用</th><th>方向</th><th>官方说明里的能力</th></tr>
+        <tr><td>Protenix</td><td>生物医药</td><td>生物复合物结构高精度预测，支持药物靶点发现与设计</td></tr>
+        <tr><td>Bamboo</td><td>电池研发</td><td>电解液分子动力学模拟，预测密度、粘度、电导率等物理性质</td></tr>
+        <tr><td>量子化学计算</td><td>材料科学</td><td>材料结构预测、电磁学性质、分子光谱、小分子活性、化学反应路径</td></tr>
+      </table></div>
+      <p>我把腾讯混元 HYFF 放在旁边对照：HYFF 输入原子种类与坐标，预测体系能量和每个原子的力，用来驱动分子动力学模拟；Bamboo 是平台化的电解液工具，直接给工程物性。同样落在分子模拟上，AI 放的位置不同，验证方式也不同。</p>
+    </section>
+
+    <section class="panel">
+      <span class="tag r3">路线三 · 科研 Agent 与 Harness</span>
+      <h2>三条公开线索</h2>
+      <div class="scroll"><table>
+        <tr><th>团队</th><th>公开工作</th><th>机制要点</th></tr>
+        <tr><td>字节 Seed</td><td>Seed2.1 官方博客，2026-06-23</td><td>把科学问题转成可执行、可验证的计算流程并按验证反馈迭代；Seed for Seed 让 Agent 参与评测、数据、训练、研究、Infra；多 Agent 分执行、评估、诊断、优化；展望里写了持续优化 Harness 与模型的协同</td></tr>
+        <tr><td>腾讯混元</td><td>Hyra 2.0，2026-11-02 官方发布</td><td>从解题到造工具，Overall / Mission / Worker 分层、独立复核、人类审批、把方法沉淀成可复用 skill</td></tr>
+        <tr><td>DeepSeek</td><td>Harness 运行时</td><td>一切皆插件的 Agent 运行时，技能是 Markdown 指令，插件是 Cordis 包。本机未运行验证</td></tr>
+      </table></div>
+      <p>我读到的相似之处：这几条公开描述都提到把长任务拆成可验证的环节、把工具留下来、在关键节点由人确认。具体做法以各团队官方说明为准。</p>
+      <p><span class="check">注意</span> 公开资料里未见统一的命名方式，这里只做学习记录；具体名称与范围以各团队官方说明为准。我能读到的是 Seed2.1 博客里的 Harness 协同表述、Seed for Seed 研发工作流，以及火山引擎的 AI4S 平台。这里只做类比，不替任何团队命名。</p>
+      <h3>还没核到的条目</h3>
+      <p>二手资料还提到 SeedFold、SeedProteo、DPLM 系列、DeepSolid、GPU4PySCF、Bamboo-MLFF、ByteFF、Seed STEM 科学家计划。这些条目我还没核到一手来源，因此只列在这里；引用前请以官方仓库或论文原文为准。</p>
+    </section>
+
+    <section class="panel">
+      <h2>怎么用到自己的写作里</h2>
+      <p>我自己会用下面五层来拆一条路线：</p>
+      <ul>
+        <li>物理量与单位量纲：输入输出是什么，量纲对不对。</li>
+        <li>真值来源：实验测量、第一性原理、解析解，还是别的求解器。</li>
+        <li>模型先验：模型放在哪一层，替掉了哪一步昂贵计算。</li>
+        <li>精度与速度：同等算力预算下差多少，推理时扩展的代价是什么。</li>
+        <li>下游验证：计算指标变好之后，真实任务是否也变好。</li>
+      </ul>
+      <p>我自己的引用格式会写三段：来源（团队、文档名、日期）、报告了什么结果、这是官方发布且未经独立复现。不同团队评测设置不一样，这里不把命中率或基准分数放在一张表里比大小；相关结论以各团队官方原文为准。</p>
+      <h3>来源</h3>
+      <ul class="src">
+        <li>字节跳动《Protenix &amp; PXDesign: Predict, Generate, Discover.》（2025-12-17）<br><a href="https://lf3-static.bytednsdoc.com/obj/eden-cn/lapzild-tss/ljhwZthlaukjlkulzlp/protenix/20251217/index.html">官方页面</a></li>
+        <li>火山引擎《AI4S 平台介绍》<br><a href="https://volcengine.com/docs/82379/1904513">官方文档</a></li>
+        <li>字节跳动 Seed《Seed2.1 正式发布，深入 AI 生产力》（2026-06-23）<br><a href="https://seed.bytedance.com/blog/seed2-1-officially-released-advancing-ai-productivity">官方博客</a></li>
+        <li>腾讯混元 Hyra 2.0 与 HYFF 官方发布（2026-11-02）：资料包其他部分已标注来源。</li>
+      </ul>
+    </section>
+</div>
+    <div id="en" hidden>
+    <h1>Public research routes</h1>
+    <p class="deck">Study notes from public sources. I record what I read, name the sources and dates, and leave conclusions to the official texts.</p>
+
+    <section class="panel">
+      <span class="tag r1">Route 1 · Structure prediction and design</span>
+      <h2>ByteDance Seed: Protenix and PXDesign</h2>
+      <p>Protenix is an open, trainable foundation model for molecular structure prediction across proteins, DNA, RNA and ligands. PXDesign uses it to filter candidates when generating new protein binders.</p>
+      <h3>Three steps, as described on the official page</h3>
+      <ul>
+        <li>Generation: PXDesign-d produces target-conditioned backbones with a diffusion model; sequences are assigned with ProteinMPNN.</li>
+        <li>Prediction and filtering: Protenix predicts complex structures; candidates are screened with confidence scores such as ipTM and structure consistency, alongside AF2-IG.</li>
+        <li>Wet-lab selection: Foldseek clustering keeps structural diversity; higher-confidence designs are prioritized for expression and BLI affinity assays.</li>
+      </ul>
+      <p>Official report: 17% to 82% nanomolar hit rates (KD &lt; 1000 nM) across targets including IL-7RA, PD-L1, VEGF-A, SC2RBD, TrkA and EGFR, with 2 to 6 times gains over strong baselines. These are published wet-lab results, not reproduced here.</p>
+      <p>What I noted: ipTM and structure consistency are screening signals; the published claim rests on the wet-lab assay. In my own writing I would put the conclusion boundary there.</p>
+    </section>
+
+    <section class="panel">
+      <span class="tag r2">Route 2 · Scientific computing platform</span>
+      <h2>Volcano Engine AI4S platform</h2>
+      <div class="scroll"><table>
+        <tr><th>Application</th><th>Field</th><th>Capability in the official doc</th></tr>
+        <tr><td>Protenix</td><td>Biopharma</td><td>High-accuracy biomolecular complex structure prediction for target discovery and design</td></tr>
+        <tr><td>Bamboo</td><td>Battery R&amp;D</td><td>Electrolyte molecular dynamics; predicts density, viscosity and conductivity</td></tr>
+        <tr><td>Quantum chemistry</td><td>Materials</td><td>Structure prediction, electromagnetic properties, molecular spectra, small-molecule activity, reaction pathways</td></tr>
+      </table></div>
+      <p>Alongside it, I noted HYFF from Tencent Hunyuan: it takes atom types and coordinates and predicts system energy and per-atom forces to drive molecular dynamics. Bamboo is a platform tool that returns engineering properties for electrolytes. Both sit in molecular simulation, but the model occupies a different layer and the validation looks different.</p>
+    </section>
+
+    <section class="panel">
+      <span class="tag r3">Route 3 · Research agents and harnesses</span>
+      <h2>Three public threads</h2>
+      <div class="scroll"><table>
+        <tr><th>Team</th><th>Public work</th><th>Mechanism</th></tr>
+        <tr><td>ByteDance Seed</td><td>Seed2.1 official blog, 2026-06-23</td><td>Turning scientific problems into executable, verifiable computational workflows with iterative correction from validation feedback; Seed for Seed puts agents into evaluation, data, training, research and infra; multiple agents split execution, evaluation, diagnosis and optimization; the outlook mentions continued work on harness and model coordination</td></tr>
+        <tr><td>Tencent Hunyuan</td><td>Hyra 2.0, official release 2026-11-02</td><td>From solving problems to building tools; Overall / Mission / Worker layering, independent review, human approval, reusable skills</td></tr>
+        <tr><td>DeepSeek</td><td>Harness runtime</td><td>An everything-is-a-plugin agent runtime; skills are Markdown instructions, plugins are Cordis packages. Not run on this machine</td></tr>
+      </table></div>
+      <p>What I can read from them: the public descriptions mention breaking long tasks into verifiable steps, keeping the tools, and leaving key decisions to people. Official documentation governs the details.</p>
+      <p><span class="check">Caveat</span> Public sources do not show a single agreed name, so this is a study note only; official documentation governs names and scope. What I could verify is the harness coordination wording in the Seed2.1 blog, the Seed for Seed workflow, and the Volcano Engine AI4S platform. The comparison is mine; no team is named here.</p>
+      <h3>Not yet checked against first-party sources</h3>
+      <p>Secondary sources also mention SeedFold, SeedProteo, DPLM, DeepSolid, GPU4PySCF, Bamboo-MLFF, ByteFF and the Seed STEM program. I have not checked these against first-party sources, so they stay here and out of the conclusions. Please check the official repository or paper before citing them.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Notes I use when writing</h2>
+      <p>The five layers I use when reading a route:</p>
+      <ul>
+        <li>Quantities and units: what goes in, what comes out, are the dimensions right.</li>
+        <li>Ground truth: experiment, first-principles calculation, analytic solution, or another solver.</li>
+        <li>Model prior: which layer the model sits in, and which expensive step it replaces.</li>
+        <li>Accuracy and speed: the gap under equal compute, and the cost of inference-time scaling.</li>
+        <li>Downstream validation: when the metric improves, does the real task improve too.</li>
+      </ul>
+      <p>My own citation format has three parts: source (team, document, date), what was reported, and that it is an official result without independent reproduction. Evaluation setups differ across teams, so hit rates and benchmark scores from different groups are not ranked in one table here; official sources govern.</p>
+      <h3>Sources</h3>
+      <ul class="src">
+        <li>ByteDance, "Protenix &amp; PXDesign: Predict, Generate, Discover." (2025-12-17) <a href="https://lf3-static.bytednsdoc.com/obj/eden-cn/lapzild-tss/ljhwZthlaukjlkulzlp/protenix/20251217/index.html">official page</a></li>
+        <li>Volcano Engine, "AI4S Platform Overview" <a href="https://volcengine.com/docs/82379/1904513">official doc</a></li>
+        <li>ByteDance Seed, "Seed2.1" (2026-06-23) <a href="https://seed.bytedance.com/blog/seed2-1-officially-released-advancing-ai-productivity">official blog</a></li>
+        <li>Tencent Hunyuan Hyra 2.0 and HYFF official release (2026-11-02), cited elsewhere in this pack.</li>
+      </ul>
+    </section>
+</div>
+    <div class="foot">
+      开源仓库：<a href="https://github.com/windyduan/AI4S-Writen" target="_blank" rel="noopener">https://github.com/windyduan/AI4S-Writen</a><br>
+      张世豪（无敌暴龙战神，在读研究生） · 个人学习笔记，仅代表个人理解，水平有限，欢迎指正 · 引用前请以官方原文为准 · 免费开放 · CC BY-NC 4.0
+    </div>
+  </div>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  let lang = params.get("lang") === "en" ? "en" : params.get("lang") === "zh" || params.has("zh") ? "zh" : localStorage.getItem("site-lang") || "zh";
+  let theme = localStorage.getItem("site-theme") || "light";
+  function render() {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.dataset.theme = theme;
+    document.getElementById("zh").hidden = lang !== "zh";
+    document.getElementById("en").hidden = lang !== "en";
+    document.getElementById("lang-button").textContent = lang === "zh" ? "EN" : "中";
+    document.getElementById("back").textContent = lang === "zh" ? "返回入口" : "Back to index";
+    document.getElementById("theme-button").textContent = theme === "dark" ? "☀" : "☾";
+    document.getElementById("theme-button").setAttribute("aria-pressed", String(theme === "dark"));
+    document.title = lang === "zh" ? "AI4S 公开研究路线" : "AI4S Public Research Routes";
+  }
+  document.getElementById("lang-button").addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    localStorage.setItem("site-lang", lang);
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    render();
+  });
+  document.getElementById("theme-button").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("site-theme", theme);
+    render();
+  });
+  render();
+})();
+</script>
+<script id="share-links">
+(function () {
+  if (location.protocol === "file:") return;
+  var code = new URLSearchParams(location.search).get("sharecode");
+  if (!code) return;
+  function withCode(attr, el) {
+    var v = el.getAttribute(attr);
+    if (!v || v.charAt(0) === "#" || /^(https?:|mailto:|data:)/.test(v)) return;
+    try {
+      var u = new URL(v, location.href);
+      if (u.origin !== location.origin) return;
+      if (!u.searchParams.has("sharecode")) u.searchParams.set("sharecode", code);
+      el.setAttribute(attr, u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function fixAll() {
+    document.querySelectorAll("a[href]").forEach(function (a) { withCode("href", a); });
+    document.querySelectorAll("img[src], script[src], link[href]").forEach(function (el) {
+      withCode(el.tagName === "LINK" ? "href" : "src", el);
+    });
+  }
+  fixAll();
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (a) withCode("href", a);
+  }, true);
+  var timer = setInterval(fixAll, 600);
+  addEventListener("pagehide", function () { clearInterval(timer); });
+  addEventListener("hashchange", fixAll);
+})();
+</script>
+<section class="ux-next" aria-label="继续读 / Keep reading">
+  <h2>继续读 <span>Keep reading</span></h2>
+  <div class="ux-links"><a href="AI4S-案例拆解.html?lang=zh" title="Case walkthrough"><strong>案例拆解</strong></a><a href="AI4S-细分方向与技术路线综述.html" title="Full review"><strong>综述全文</strong></a><a href="AI-for-Science-研究工作台.html?lang=zh" title="Research workbench"><strong>研究工作台</strong></a></div>
+</section>
+<script id="ux-layer">
+(function () {
+  var root = document.documentElement;
+  root.classList.add("ux-ready");
+  document.querySelectorAll('img[decoding="async"]').forEach(function (img) {
+    if (img.complete) { img.classList.add("ux-loaded"); return; }
+    img.addEventListener("load", function () { img.classList.add("ux-loaded"); });
+    img.addEventListener("error", function () { img.classList.add("ux-loaded"); });
+  });
+  var targets = document.querySelectorAll("h2");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("ux-fade", "ux-in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("ux-in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  targets.forEach(function (el) { el.classList.add("ux-fade"); io.observe(el); });
+})();
+</script>
+<script id="ux-fallback">
+setTimeout(function () {
+  document.querySelectorAll(".ux-fade").forEach(function (e) { e.classList.add("ux-in"); });
+  document.querySelectorAll('img[decoding="async"]').forEach(function (i) { i.classList.add("ux-loaded"); });
+}, 2500);
+</script>
+</body>
+</html>

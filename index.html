@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="AI for Science 科研写作工作台、学习教程与公开案例。免费开放。">
+<title>AI4S 科研写作</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI4S 科研写作">
+<meta property="og:description" content="AI for Science 科研写作工作台、学习教程与公开案例。免费开放。">
+
+<style>
+    :root {
+      --ink: #3f4150; --paper: #fbfcff; --surface: #ffffff; --soft: #f1f4fa;
+      --muted: #697086; --line: #4c4f5c; --shadow: #d9dfec;
+      --red: #ff9da5; --orange: #ffbd71; --yellow: #ffe876; --green: #74e8ca;
+      --cyan: #71ddff; --blue: #a0afff; --purple: #d5a9ff; --pink: #ff9dd2;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    html[data-theme="dark"] {
+      --ink: #f1f3f8; --paper: #10131a; --surface: #1a1f29; --soft: #242b38;
+      --muted: #aab2c4; --line: #8992a6; --shadow: #05070c;
+      --red: #a95860; --orange: #b87b3d; --yellow: #b5a349; --green: #3d8f7a;
+      --cyan: #3f8fa9; --blue: #626fb3; --purple: #8565a9; --pink: #a85d83;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; line-height: 1.75; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 72px; }
+    .bar { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 20px; background: var(--paper); border-bottom: 2px solid var(--line); }
+    .brand { font-weight: 800; letter-spacing: -.02em; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; transition: transform 180ms var(--ease), box-shadow 180ms var(--ease); }
+    .btn:hover, .btn:focus-visible { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--cyan); outline: none; }
+    .btn-cyan { background: var(--cyan); }
+    .btn-green { background: var(--green); }
+    .thanks { margin: 26px 0 0; padding: 22px 24px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--shadow); }
+    .thanks h2 { margin: 0 0 10px; font-size: 20px; }
+    .thanks p { margin: 0 0 10px; font-size: 15px; white-space: pre-line; }
+    .thanks p:last-child { margin-bottom: 0; }
+    .hero { margin: 26px 0 0; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 6px 6px 0 var(--shadow); background: var(--soft); }
+    .hero img { display: block; width: 100%; aspect-ratio: 2.75 / 1; object-fit: cover; }
+    .hero .cap { padding: 16px 22px 20px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(28px,4.4vw,44px); line-height: 1.2; letter-spacing: -.03em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 16px; }
+    .section-title { margin: 36px 0 14px; font-size: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { display: flex; flex-direction: column; gap: 8px; padding: 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow); text-decoration: none; transition: transform 180ms var(--ease), box-shadow 180ms var(--ease); }
+    .card:hover, .card:focus-visible { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--cyan); outline: none; }
+    .card h3 { margin: 0; font-size: 18px; }
+    .card p { margin: 0; flex: 1; font-size: 14px; color: var(--muted); }
+    .tag { align-self: flex-start; padding: 2px 9px; border: 2px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .c1 { background: var(--green); } .c2 { background: var(--cyan); } .c3 { background: var(--purple); }
+    .panel { padding: 22px 24px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--shadow); }
+    .panel h2 { margin: 0 0 10px; font-size: 20px; }
+    .panel p { margin: 0 0 10px; font-size: 15px; white-space: pre-line; }
+    .panel p:last-child { margin-bottom: 0; }
+    .foot { margin-top: 32px; padding-top: 18px; border-top: 2px solid var(--line); font-size: 14px; color: var(--muted); }
+    .foot a { text-decoration: underline; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 14px 56px; }
+      .bar { padding: 10px 14px; }
+      .btn { min-height: 44px; }
+      .grid { grid-template-columns: 1fr; }
+      .thanks, .panel { padding: 16px; box-shadow: 4px 4px 0 var(--shadow); }
+      .hero img { aspect-ratio: 3 / 2; }
+      .hero { box-shadow: 4px 4px 0 var(--shadow); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .card { transition: none; } }
+
+/* ux-layer: 统一动效、排版节奏、衔接与适配 */
+:root {
+  --ux-dur-fast: 140ms; --ux-dur: 220ms; --ux-dur-slow: 360ms;
+  --ux-ease: cubic-bezier(.22, 1, .36, 1);
+  --ux-radius: 14px; --ux-radius-lg: 18px; --ux-measure: 72ch;
+  --ux-font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ux-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:where(body) { font-family: var(--ux-font); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:where(p, li) { max-width: var(--ux-measure); }
+:where(table) { font-variant-numeric: tabular-nums; }
+:where(code, pre, kbd, samp) { font-family: var(--ux-mono); }
+:where(a) { text-underline-offset: 3px; }
+:where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--cyan, #71ddff); outline-offset: 2px; border-radius: 6px; }
+:where(.btn, .card, .tile, .panel, .ux-next a) { transition: transform var(--ux-dur) var(--ux-ease), box-shadow var(--ux-dur) var(--ux-ease), background-color var(--ux-dur-fast) linear; }
+:where(img) { max-width: 100%; height: auto; }
+.ux-ready img[decoding="async"] { opacity: 0; transition: opacity var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready img[decoding="async"].ux-loaded { opacity: 1; }
+.ux-ready .ux-fade { opacity: 0; transform: translateY(10px); transition: opacity var(--ux-dur-slow) var(--ux-ease), transform var(--ux-dur-slow) var(--ux-ease); }
+.ux-ready .ux-fade.ux-in { opacity: 1; transform: none; }
+.ux-next { max-width: 1120px; margin: 40px auto 0; padding: 20px 22px; border: 2px solid var(--line, #4c4f5c); border-radius: var(--ux-radius-lg); background: var(--surface, #ffffff); box-shadow: 6px 6px 0 var(--shadow, #d9dfec); }
+.ux-next h2 { margin: 0 0 12px; font-size: 18px; }
+.ux-next h2 span { font-weight: 400; opacity: .7; }
+.ux-next .ux-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.ux-next a { display: block; min-height: 44px; padding: 12px 14px; border: 2px solid var(--line, #4c4f5c); border-radius: 12px; text-decoration: none; background: var(--soft, #f1f4fa); color: inherit; }
+.ux-next a:hover, .ux-next a:focus-visible { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--cyan, #71ddff); }
+.ux-next a strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.ux-next a span { font-size: 13px; color: var(--muted, #697086); }
+@media (max-width: 600px) { .ux-next { margin: 28px 14px 0; padding: 16px; box-shadow: 4px 4px 0 var(--shadow, #d9dfec); } }
+@media print { .ux-next, .bar, .topbar, .site-header, #back-top, .fab, .fab-top { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :where(*) { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .ux-ready .ux-fade { opacity: 1; transform: none; }
+}
+</style>
+<style id="ux-compact">
+/* 减法：目录克制、动效克制、设置移到右上角 */
+@media (min-width: 1000px) {
+  .sidebar { width: 252px; padding: 18px 16px 28px; }
+  .nav-link { min-height: 36px; }
+  .toc-panel { width: min(300px, calc(100vw - 32px)); max-height: min(60vh, 480px); padding: 12px; }
+}
+.chapter-nav { gap: 4px; }
+.nav-link { padding: 6px 10px; grid-template-columns: 26px 1fr; gap: 8px; font-size: 13px; font-weight: 500; border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; transition: background-color 120ms linear, border-color 120ms linear; }
+.nav-link:hover, .nav-link.active, .nav-link[aria-current="true"] { background: var(--soft, #f1f4fa); transform: none; box-shadow: none; }
+.nav-link.active, .nav-link[aria-current="true"] { border-left-color: var(--ink, #2c2c2a); }
+.nav-num { width: 26px; height: 22px; background: transparent; border: 0; color: var(--muted, #697086); font-family: inherit; font-size: 11px; font-weight: 500; }
+.nav-heading { margin: 0 0 6px; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted, #697086); }
+.nav-divider { margin: 10px 0; height: 1px; opacity: .35; }
+#site-controls { top: calc(var(--header, 72px) + 10px); bottom: auto; right: 18px; }
+#site-panel { grid-template-columns: repeat(2, minmax(88px, auto)); }
+.ux-ready .ux-fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+.ux-ready img[decoding="async"] { opacity: 1 !important; transition: none !important; }
+.btn, .card, .tile, .panel, .ux-next a { transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear; }
+.btn:hover, .card:hover, .tile:hover, .ux-next a:hover { transform: none; }
+.ux-next a span { display: none; }
+</style>
+
+<style id="zone-nav">
+/* 统一分区导航：把全站结构摊开，读者不用自己找 */
+.zone-strip { max-width: 1120px; margin: 0 auto; padding: 16px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.zone-box { border: 2px solid var(--line, #4c4f5c); border-radius: 16px; background: var(--surface, #fff); padding: 12px 14px 10px; }
+.zone-box > p { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-box a { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 14px; line-height: 1.35; text-decoration: none; color: var(--ink, #2c2c2a); }
+.zone-box a:hover { background: var(--soft, #f1f4fa); }
+.zone-box a[aria-current="page"] { background: var(--soft, #f1f4fa); font-weight: 800; box-shadow: inset 3px 0 0 var(--ink, #2c2c2a); }
+.zone-side { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--line, #4c4f5c); }
+.zone-side > p { margin: 0 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--muted, #697086); }
+.zone-side .zgrp { margin-bottom: 12px; }
+.zone-side .zgrp > span { display: block; margin: 0 0 4px; padding: 0 10px; font-size: 12px; font-weight: 800; color: var(--ink, #2c2c2a); }
+.zone-side a { display: block; padding: 6px 10px; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.35; text-decoration: none; color: var(--muted, #697086); }
+.zone-side a:hover { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); }
+.zone-side a[aria-current="page"] { background: var(--soft, #f1f4fa); color: var(--ink, #2c2c2a); font-weight: 800; border-left-color: var(--ink, #2c2c2a); }
+.nav-group-title { margin: 16px 0 6px; padding: 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.nav-group-title:first-child { margin-top: 2px; }
+.zone-title { margin: 26px 0 12px; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--ink, #2c2c2a); }
+.zone-title:first-of-type { margin-top: 6px; }
+.chapter-nav .nav-divider { display: none; }
+.hdr-tools { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 900px) { .zone-strip { grid-template-columns: 1fr; padding: 14px 14px 0; } }
+@media print { .zone-strip, .zone-side { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">AI4S · 科研写作</span>
+    <div class="tools">
+      <button class="btn btn-cyan" id="lang-button" type="button">EN</button>
+      <button class="btn btn-green" id="theme-button" type="button" aria-pressed="false">☾</button>
+    </div>
+  </div>
+  <main class="wrap">
+    <div id="zh">
+    <section class="thanks" id="thanks-zh">
+      <h2>先说谢谢</h2>
+      <p>谢谢开源社区里把方法、文档和工具公开出来的人。谢谢 WorkBuddy 最早提供的环境，也谢谢 Magpie 提供的管理 API 与 skill 接入，让这些内容能被整理和分发。资料里引用了腾讯混元、字节 Seed、火山引擎和 DeepSeek 的公开页面，还有 Trae、Qoder、MiniMax Code、ZCode 的公开文档，出处都写在正文里。
+
+文中提到平台与团队名称，只用于说明资料来源，不代表任何隶属、授权、认证或背书。名称、范围与相关结果以各团队官方说明为准，若有理解偏差，也以官方原文为准。
+
+笔者仍在读研，水平有限。内容主要用 AI 辅助整理，只代表个人学习记录与粗浅理解，难免有疏漏。若有参考价值，欢迎取用；也恳请老师和同行指正。</p>
+    </section>
+
+    <div class="hero">
+      <img src="assets/ai4s-hero.webp" decoding="async" fetchpriority="high" alt="AI for Science 五面板主视觉">
+      <div class="cap">
+        <h1>AI for Science 科研写作</h1>
+        <p>一份个人学习笔记：把跳得太快的想法排成能验证的推理链，再练习写成能读懂的中英文段落。工作台、学习和案例都在下面，仅供学习参考。</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">工作台、学习、案例</h2>
+    <h3 class="zone-title">工作台</h3>
+    <div class="grid">
+      <a class="card" href="AI-for-Science-研究工作台.html?lang=zh"><span class="tag c1">工作台</span><h3>从这里开始</h3><p>把跳得太快的想法排成问题、前提、推理链和证据链，再看 HYFF、Hyra 和论文写法。</p></a>
+    </div>
+    <h3 class="zone-title">学习</h3>
+    <div class="grid">
+      <a class="card" href="AI-for-Science-科研写作入门.html?zh=1"><span class="tag c2">学习</span><h3>按课学习</h3><p>八课讲清术语、例子、模板、自测和学习安排。</p></a>
+      <a class="card" href="计算机科学学术论文写作与投稿指南.html?zh=1"><span class="tag c2">学习</span><h3>查规则时看</h3><p>论文结构、文献综述、实验、英语、投稿和 Rebuttal，查规则时翻这里。</p></a>
+      <a class="card" href="AI-for-Science-研究思维导图.xmind"><span class="tag c2">学习</span><h3>整体回顾</h3><p>87 个节点的脑图，可以在思维导图软件里继续改。</p></a>
+    </div>
+    <h3 class="zone-title">案例</h3>
+    <div class="grid">
+      <a class="card" href="AI4S-公开研究路线.html?lang=zh"><span class="tag c3">案例</span><h3>新增</h3><p>字节 Seed、腾讯混元、DeepSeek 的公开路线怎么叠加，官方结果与独立复现分开写。</p></a>
+      <a class="card" href="AI4S-细分方向与技术路线综述.html"><span class="tag c3">案例</span><h3>开卷有益</h3><p>五部分综述：学科、模型、计算、实验、自动化实验室，每条路线标了证据状态。</p></a>
+      <a class="card" href="AI4S-案例拆解.html?lang=zh"><span class="tag c3">案例</span><h3>方法落地</h3><p>拿这次的综述当例子，看思路怎么收束、证据怎么分档、表达怎么改。</p></a>
+    </div>
+
+    <h2 class="section-title">写给自己看的几条</h2>
+    <section class="panel"><p>写一篇论文，先定一句话主张：在某种条件下，这个做法比基线好在哪里。方法、实验、文字都围着这句话走。
+
+实验是论证工具。每个实验回答一个明确问题，别把跑过的东西全堆进表格。
+
+中文写短句，术语前后一致，不用「不是……而是……」的套话，不堆加粗和空泛形容词。英文同理，删掉 not X but Y、成串破折号、强凑三段和宣传腔。
+
+结论强度跟证据对齐。证据不够就把结论收窄，别用形容词补，也别在最后一段突然加一段自我否定。</p></section>
+
+    <h2 class="section-title">免费与边界</h2>
+    <section class="panel"><p>这套资料由个人整理，永久免费，不收费，也不设付费墙。个人学习、教学、研究和非商业分享、改编都可以，注明出处就行。许可见 LICENSE，采用 CC BY-NC 4.0。
+
+以下几类用法还请避免：将资料说成任何平台官方出品或已获授权；用它误导他人；未经书面许可用于商业用途，包括售卖、打包进付费产品、企业商业交付。若有此类情形，作者保留依法主张权利的可能。关于身份、商标与反欺诈的这几条与著作权许可分开，不限制上述学习使用。
+
+资料按现状提供。引用的性能数字和实验结果来自各团队公开发布，这里没有独立复现；若有理解偏差，以官方原文为准。
+
+若有机会，也乐意向前辈、平台团队和开源社区请教。是否交流、以何种方式交流，都尊重对方意愿与相关规定；本项目保持免费。</p><p>源码、各平台适配包和展示站点都在 GitHub：<a href="https://github.com/windyduan/AI4S-Writen" target="_blank" rel="noopener">https://github.com/windyduan/AI4S-Writen</a>。发现问题或想补充内容，可以提 issue，也可以直接改，注明出处即可。</p></section>
+
+    <div class="foot">
+      开源仓库：<a href="https://github.com/windyduan/AI4S-Writen" target="_blank" rel="noopener">https://github.com/windyduan/AI4S-Writen</a><br>
+      张世豪（无敌暴龙战神，在读研究生） · 个人学习笔记，仅代表个人理解，水平有限，欢迎指正 · 免费开放 · CC BY-NC 4.0 · 致谢在最前面
+    </div>
+</div>
+    <div id="en" hidden>
+    <section class="thanks" id="thanks-en">
+      <h2>Thanks first</h2>
+      <p>Thanks to the open source community for publishing methods, docs, and tools. Thanks to WorkBuddy for the original environment, and to Magpie for the management API and skill access that made it possible to organize and distribute this material. The pages cite public sources from Tencent Hunyuan, ByteDance Seed, Volcano Engine, and DeepSeek, along with public docs from Trae, Qoder, MiniMax Code, and ZCode. Sources are named in the text.
+
+Platform and team names appear only to identify sources. They imply no affiliation, authorization, certification, or endorsement. Official descriptions govern names, scope, and results; where my reading differs, the official text stands.
+
+The author is a graduate student and the level here is limited. AI assisted most of the compilation; these notes reflect a personal learning record and may contain mistakes. Corrections from teachers and peers are welcome.</p>
+    </section>
+
+    <div class="hero">
+      <img src="assets/ai4s-hero.webp" decoding="async" fetchpriority="high" alt="Five-panel AI for Science illustration">
+      <div class="cap">
+        <h1>AI for Science research writing</h1>
+        <p>A personal study note: turn fast ideas into a reasoning chain you can check, then practice writing paragraphs people can follow. Workbench, lessons, and cases are below, for study only.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Workbench, lessons, cases</h2>
+    <h3 class="zone-title">Workbench</h3>
+    <div class="grid">
+      <a class="card" href="AI-for-Science-研究工作台.html?lang=en"><span class="tag c1">Workbench</span><h3>Start here</h3><p>Turn fast AI4S ideas into a problem, premises, a reasoning chain, and an evidence chain. Includes HYFF and Hyra examples.</p></a>
+    </div>
+    <h3 class="zone-title">Learn</h3>
+    <div class="grid">
+      <a class="card" href="AI-for-Science-科研写作入门.html?zh=1"><span class="tag c2">Learn</span><h3>Chinese</h3><p>Eight Chinese lessons with terms, examples, templates, a quiz, and a study plan.</p></a>
+      <a class="card" href="计算机科学学术论文写作与投稿指南.html?zh=1"><span class="tag c2">Learn</span><h3>Chinese</h3><p>Chinese guide to structure, literature review, experiments, English, submission, and rebuttal.</p></a>
+      <a class="card" href="AI-for-Science-研究思维导图.xmind"><span class="tag c2">Learn</span><h3>Overview</h3><p>An 87-node map you can expand in a mind map editor.</p></a>
+    </div>
+    <h3 class="zone-title">Cases</h3>
+    <div class="grid">
+      <a class="card" href="AI4S-公开研究路线.html?lang=en"><span class="tag c3">Cases</span><h3>New</h3><p>How public routes from ByteDance Seed, Tencent Hunyuan, and DeepSeek stack up. Official results stay separate from independent reproduction.</p></a>
+      <a class="card" href="AI4S-案例拆解.html?lang=en"><span class="tag c3">Cases</span><h3>Method in practice</h3><p>How this review was built: bounding ideas, grading evidence, and editing the prose.</p></a>
+    </div>
+
+    <h2 class="section-title">Notes to myself on writing</h2>
+    <section class="panel"><p>Start a paper with one claim: under which conditions this method beats the baseline, and on what measure. Method, experiments, and prose all serve that claim.
+
+Experiments are arguments. Each one answers a specific question. A table is not a log of everything you ran.
+
+Write short sentences, keep terms consistent, and cut stock contrasts, decorative bold, and inflating adjectives. In English, drop not X but Y, dash chains, forced triads, and sales language.
+
+Match the claim to the evidence. Narrow it when the evidence is thin. Do not pad it with adjectives, and do not add a new limitation in the final paragraph.</p></section>
+
+    <h2 class="section-title">Free access and boundaries</h2>
+    <section class="panel"><p>These notes are compiled by an individual and stay free. No fees and no paywall. Personal study, teaching, research, noncommercial sharing, and adaptation are all fine with attribution. The LICENSE file uses CC BY-NC 4.0.
+
+Please avoid the following uses: presenting the material as officially produced or authorized by any platform, using it to mislead people, and commercial use without written permission, which includes selling it, bundling it into a paid product, or delivering it commercially inside a company. The author reserves the possibility of asserting rights in accordance with the law. The identity, trademark, and anti-fraud terms sit outside the copyright license and do not restrict study use.
+
+The material comes as is. Performance figures and experimental results quoted here come from the teams' own releases and were not independently reproduced; where my reading differs, the official text stands.
+
+The author would be glad to learn from senior researchers, platform teams, and the open source community. Any contact follows the other party's wishes and rules. The project remains free.</p><p>Source, platform packages, and the site live on GitHub: <a href="https://github.com/windyduan/AI4S-Writen" target="_blank" rel="noopener">https://github.com/windyduan/AI4S-Writen</a>. Open an issue or send a change, and credit the source.</p></section>
+
+    <div class="foot">
+      Repository: <a href="https://github.com/windyduan/AI4S-Writen" target="_blank" rel="noopener">https://github.com/windyduan/AI4S-Writen</a><br>
+      Zhang Shihao (Wudi Baolong Zhanshen), a graduate student · Personal study notes, limited by my own level; corrections welcome · Free · CC BY-NC 4.0
+    </div>
+</div>
+  </main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  let lang = params.get("lang") === "en" ? "en" : params.get("lang") === "zh" || params.has("zh") ? "zh" : localStorage.getItem("site-lang") || "zh";
+  let theme = localStorage.getItem("site-theme") || "light";
+  function render() {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.dataset.theme = theme;
+    document.getElementById("zh").hidden = lang !== "zh";
+    document.getElementById("en").hidden = lang !== "en";
+    document.getElementById("lang-button").textContent = lang === "zh" ? "EN" : "中";
+    document.getElementById("theme-button").textContent = theme === "dark" ? "☀" : "☾";
+    document.getElementById("theme-button").setAttribute("aria-pressed", String(theme === "dark"));
+    document.title = lang === "zh" ? "AI4S 科研写作" : "AI4S Research Writing";
+  }
+  document.getElementById("lang-button").addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    localStorage.setItem("site-lang", lang);
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+    render();
+  });
+  document.getElementById("theme-button").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("site-theme", theme);
+    render();
+  });
+  render();
+})();
+</script>
+<script id="share-links">
+(function () {
+  if (location.protocol === "file:") return;
+  var code = new URLSearchParams(location.search).get("sharecode");
+  if (!code) return;
+  function withCode(attr, el) {
+    var v = el.getAttribute(attr);
+    if (!v || v.charAt(0) === "#" || /^(https?:|mailto:|data:)/.test(v)) return;
+    try {
+      var u = new URL(v, location.href);
+      if (u.origin !== location.origin) return;
+      if (!u.searchParams.has("sharecode")) u.searchParams.set("sharecode", code);
+      el.setAttribute(attr, u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function fixAll() {
+    document.querySelectorAll("a[href]").forEach(function (a) { withCode("href", a); });
+    document.querySelectorAll("img[src], script[src], link[href]").forEach(function (el) {
+      withCode(el.tagName === "LINK" ? "href" : "src", el);
+    });
+  }
+  fixAll();
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (a) withCode("href", a);
+  }, true);
+  var timer = setInterval(fixAll, 600);
+  addEventListener("pagehide", function () { clearInterval(timer); });
+  addEventListener("hashchange", fixAll);
+})();
+</script>
+<section class="ux-next" aria-label="继续读 / Keep reading">
+  <h2>继续读 <span>Keep reading</span></h2>
+  <div class="ux-links"><a href="AI-for-Science-研究工作台.html?lang=zh" title="Research workbench"><strong>研究工作台</strong></a><a href="AI-for-Science-科研写作入门.html?zh=1" title="Primer"><strong>零基础入门</strong></a><a href="AI4S-案例拆解.html?lang=zh" title="Case walkthrough"><strong>案例拆解</strong></a><a href="AI4S-细分方向与技术路线综述.html" title="Full review"><strong>综述全文</strong></a></div>
+</section>
+<script id="ux-layer">
+(function () {
+  var root = document.documentElement;
+  root.classList.add("ux-ready");
+  document.querySelectorAll('img[decoding="async"]').forEach(function (img) {
+    if (img.complete) { img.classList.add("ux-loaded"); return; }
+    img.addEventListener("load", function () { img.classList.add("ux-loaded"); });
+    img.addEventListener("error", function () { img.classList.add("ux-loaded"); });
+  });
+  var targets = document.querySelectorAll("h2");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("ux-fade", "ux-in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("ux-in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  targets.forEach(function (el) { el.classList.add("ux-fade"); io.observe(el); });
+})();
+</script>
+<script id="ux-fallback">
+setTimeout(function () {
+  document.querySelectorAll(".ux-fade").forEach(function (e) { e.classList.add("ux-in"); });
+  document.querySelectorAll('img[decoding="async"]').forEach(function (i) { i.classList.add("ux-loaded"); });
+}, 2500);
+</script>
+</body>
+</html>
